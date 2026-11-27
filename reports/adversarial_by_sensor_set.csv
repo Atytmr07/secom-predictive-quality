@@ -1,0 +1,4 @@
+sensor_set,n_sensors,adversarial_auc
+Stable sensors (labelled within the training period),101,0.915
+Drifting sensors (random 101 of them),101,0.993
+Random 101 of all 446 sensors,101,0.986

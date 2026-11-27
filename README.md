@@ -50,6 +50,21 @@ pip install -r requirements.txt
 cd src && python eda.py && python models.py && python temporal.py && python drift.py && python drift_link.py && python protocols.py && python eda_extra.py && python spc.py && python bootstrap_cv.py && python cost_shap.py
 ```
 
+
+## Robustness analyses (added for the manuscript)
+
+| Script | Purpose | Output |
+|---|---|---|
+| `src/robust_eval.py` | Paired same-runs comparison of random / blocked / chronological validation with moving-block bootstrap, three-window multi-origin evaluation, permutation tests, adversarial validation | `paired_protocol_gap.csv`, `multi_origin.csv`, `permutation_tests.csv`, `adversarial_validation.csv` |
+| `src/time_proxy.py` | Mechanism test: a predictor that sees only the run index | `time_only_baseline.csv` |
+| `src/tuning.py` | Nested hyperparameter tuning (random vs forward-chaining inner validation) | `tuned_protocol_comparison.csv` |
+| `src/spc_variants.py` | Hotelling T2, SPE, combined index, k-NN distance, isolation forest | `spc_variants.csv` |
+| `src/permutation_control.py` | Negative control: shuffled run order (10 permutations) | `permuted_order_control.csv` |
+| `src/control_datasets.py` | Gas Sensor Array Drift (positive control) and AI4I 2020; needs the two zip files in `data/raw_extra/` | `control_datasets.csv` |
+| `src/make_paper*.py` | Build the manuscript (`reports/Paper_final.docx`, not tracked) | |
+
+Control datasets must be downloaded separately: UCI id 224 (Gas Sensor Array Drift) and id 601 (AI4I 2020), unzipped to `data/raw_extra/gas/` and `data/raw_extra/ai4i/`.
+
 ## Limitations
 
 Only 104 defective samples; anonymised sensors (no domain feature engineering); drift across the 3-month window; cost ratios assumed.

@@ -1,0 +1,7 @@
+model,protocol,base_rate,untuned_lift,tuned_prauc,tuned_lift
+Logistic regression,Random stratified 5-fold (nested tuning),0.066,1.81,0.125,1.89
+Logistic regression,Chronological 70/30 (forward-chaining tuning),0.055,1.184,0.051,0.927
+Random forest,Random stratified 5-fold (nested tuning),0.066,2.688,0.147,2.213
+Random forest,Chronological 70/30 (forward-chaining tuning),0.055,0.953,0.053,0.952
+XGBoost,Random stratified 5-fold (nested tuning),0.066,2.091,0.152,2.294
+XGBoost,Chronological 70/30 (forward-chaining tuning),0.055,1.051,0.062,1.121

@@ -3,16 +3,15 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 steps = [
-    "Problem definition\n(defect prediction under process change)",
-    "Literature review & research gaps\n(Report 1)",
-    "Data: UCI SECOM\n1,567 runs, 590 sensors, timestamps",
-    "Preprocessing (inside training folds only)\nmissing-value imputation, constant/sparse sensor removal,\nscaling, mutual-information feature selection",
-    "Models: Logistic Regression, Random Forest, XGBoost\n+ SPC baseline (PCA-based Hotelling T²)",
+    "Problem definition and research gap\n(random validation vs future production)",
+    "Data: UCI SECOM (1,567 runs, 590 sensors, timestamps)\n+ control data: shuffled-order SECOM, Gas Sensor Array Drift, AI4I 2020",
+    "Preprocessing inside training folds only\nimputation, variance filter, scaling, mutual-information selection",
+    "Models: Logistic Regression, Random Forest, XGBoost\n(default and nested-tuned)  +  SPC / anomaly baselines",
     "Validation protocols\nrandom CV · blocked CV · chronological split · walk-forward",
-    "Drift analysis (KS test)\nstable vs drifting sensor subsets",
-    "Evaluation: PR-AUC, lift, ROC-AUC, bootstrap CIs\n+ cost-based threshold analysis",
-    "Results → answers to RQ1–RQ4",
-    "Discussion, limitations, conclusion",
+    "Paired same-runs comparison, multi-origin windows,\nblock bootstrap, permutation tests",
+    "Mechanism tests: run-index-only predictor,\nadversarial validation, drift (KS) and sensor subsets",
+    "Evaluation: PR-AUC, lift, ROC-AUC, cost analysis\n(threshold fixed on earlier runs)",
+    "Results → answers to RQ1–RQ5; discussion; limitations",
 ]
 fig, ax = plt.subplots(figsize=(8.4, 8.2)); ax.axis("off"); ax.set_xlim(0, 10); ax.set_ylim(-0.3, len(steps) * 1.25)
 for i, t in enumerate(steps):

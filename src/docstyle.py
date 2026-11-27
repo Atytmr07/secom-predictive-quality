@@ -78,15 +78,19 @@ def restyle(doc, body_size=12, line_spacing=1.5):
                     for r in p.runs:
                         r.font.color.rgb = BLACK; r.font.name = "Times New Roman"
                         if i == 0: r.bold = True
-    W = {2: [0.28, 0.72], 3: [0.2, 0.3, 0.5], 4: [0.07, 0.3, 0.43, 0.2], 5: [0.2, 0.3, 0.14, 0.12, 0.24]}
     for t in doc.tables:
-        n = len(t.columns); fr = W.get(n)
+        n = len(t.columns)
+        if n < 2: continue
         total = 6.3 if doc.sections[0].orientation == 0 else 6.3
-        if n >= 6 or fr is None: continue
-        t.autofit = False
+        w = []
+        for ci in range(n):
+            lens = [len(r.cells[ci].text) for r in t.rows]
+            avg = sum(lens) / len(lens); mx = max(lens)
+            w.append(min(max((avg + mx) / 2, 6), 70) ** 0.75)
+        tot = sum(w); t.autofit = False
         for row in t.rows:
-            for c, f in zip(row.cells, fr):
-                c.width = Inches(total * f)
+            for c, x in zip(row.cells, w):
+                c.width = Inches(total * x / tot)
     for sec in doc.sections:
         sec.left_margin = sec.right_margin = Cm(2.54) if sec.orientation == 0 else Cm(1.8)
         sec.top_margin = sec.bottom_margin = Cm(2.54)

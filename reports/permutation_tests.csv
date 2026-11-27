@@ -1,0 +1,4 @@
+model,window,observed_prauc,base_rate,p_value
+Logistic regression,last 30%,0.0654,0.0552,0.4113
+Random forest,last 30%,0.0526,0.0552,0.8151
+XGBoost,last 30%,0.058,0.0552,0.6477

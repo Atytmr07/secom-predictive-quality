@@ -1,0 +1,4 @@
+protocol,runs,base_rate,prauc,lift,lift_lo,lift_hi
+Random stratified 5-fold (all runs),1567,0.066,0.125,1.879,1.122,2.567
+Blocked 5-fold (all runs),1567,0.066,0.103,1.546,0.909,2.156
+Chronological 70/30 (last 30%),471,0.055,0.055,1.0,0.615,1.692

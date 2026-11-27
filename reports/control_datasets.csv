@@ -1,0 +1,25 @@
+dataset,model,protocol,n_eval,metric,value,lo,hi,base,lift
+"AI4I 2020 (synthetic, stationary)",Logistic regression,Random stratified 5-fold,10000,prauc,0.424,0.376,0.469,0.034,12.497
+"AI4I 2020 (synthetic, stationary)",Logistic regression,Blocked 5-fold,10000,prauc,0.357,0.306,0.408,0.034,10.533
+"AI4I 2020 (synthetic, stationary)",Logistic regression,Chronological 70/30,3000,prauc,0.371,0.267,0.516,0.02,18.263
+"AI4I 2020 (synthetic, stationary)",Logistic regression,Walk-forward,9000,prauc,0.338,0.277,0.396,0.035,9.635
+"AI4I 2020 (synthetic, stationary)",Random forest,Random stratified 5-fold,10000,prauc,0.761,0.703,0.814,0.034,22.444
+"AI4I 2020 (synthetic, stationary)",Random forest,Blocked 5-fold,10000,prauc,0.506,0.439,0.587,0.034,14.916
+"AI4I 2020 (synthetic, stationary)",Random forest,Chronological 70/30,3000,prauc,0.705,0.59,0.795,0.02,34.654
+"AI4I 2020 (synthetic, stationary)",Random forest,Walk-forward,9000,prauc,0.436,0.363,0.523,0.035,12.42
+"AI4I 2020 (synthetic, stationary)",XGBoost,Random stratified 5-fold,10000,prauc,0.73,0.667,0.786,0.034,21.535
+"AI4I 2020 (synthetic, stationary)",XGBoost,Blocked 5-fold,10000,prauc,0.55,0.49,0.61,0.034,16.224
+"AI4I 2020 (synthetic, stationary)",XGBoost,Chronological 70/30,3000,prauc,0.666,0.551,0.773,0.02,32.766
+"AI4I 2020 (synthetic, stationary)",XGBoost,Walk-forward,9000,prauc,0.515,0.455,0.585,0.035,14.673
+Gas Sensor Array Drift (10 batches),Logistic regression,Random stratified 5-fold,13910,macro-F1,0.99,0.987,0.993,,
+Gas Sensor Array Drift (10 batches),Logistic regression,Blocked 5-fold,13910,macro-F1,0.877,0.829,0.92,,
+Gas Sensor Array Drift (10 batches),Logistic regression,Chronological 70/30,4173,macro-F1,0.743,0.62,0.815,,
+Gas Sensor Array Drift (10 batches),Logistic regression,Walk-forward,13465,macro-F1,0.769,0.706,0.818,,
+Gas Sensor Array Drift (10 batches),Random forest,Random stratified 5-fold,13910,macro-F1,0.994,0.992,0.996,,
+Gas Sensor Array Drift (10 batches),Random forest,Blocked 5-fold,13910,macro-F1,0.826,0.78,0.875,,
+Gas Sensor Array Drift (10 batches),Random forest,Chronological 70/30,4173,macro-F1,0.613,0.503,0.669,,
+Gas Sensor Array Drift (10 batches),Random forest,Walk-forward,13465,macro-F1,0.702,0.645,0.746,,
+Gas Sensor Array Drift (10 batches),XGBoost,Random stratified 5-fold,13910,macro-F1,0.994,0.992,0.996,,
+Gas Sensor Array Drift (10 batches),XGBoost,Blocked 5-fold,13910,macro-F1,0.847,0.804,0.887,,
+Gas Sensor Array Drift (10 batches),XGBoost,Chronological 70/30,4173,macro-F1,0.624,0.535,0.684,,
+Gas Sensor Array Drift (10 batches),XGBoost,Walk-forward,13465,macro-F1,0.687,0.631,0.726,,

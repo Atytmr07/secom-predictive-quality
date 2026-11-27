@@ -27,6 +27,12 @@ Durum: **Özet** = sadece özet/yayıncı sayfası görüldü (AI ile tarandı).
 - Makale taslağı hazırlandı: `reports/Paper_SECOM_validation.docx` (üreten kod: `src/make_paper.py`, figürler: `src/make_paper_figures.py`). Tüm sayılar `reports/*.csv` dosyalarından geliyor. `cost_shap.py` artık `cost_cv.csv` ve `shap_top.csv` de yazıyor.
 - Makalede açıkça belirtilen dürüstlük notları: (a) hipotezler pilot sonrası yazıldı; (b) kronolojik testte yalnızca 26 kusurlu var; (c) stabil sensör havuzu tam 101 sensör olduğu için o gruptaki "20 çekiliş" aynı sensörlerin farklı sütun sırasıdır; (d) literatür özetlerden doğrulandı, tam metin okunmadı.
 
+### 2026-11-27 – Yayına hazırlık turu (sert hakem eleştirisi sonrası)
+- Yeni analizler (hepsi `reports/*.csv`): eşleştirilmiş aynı-koşu protokol farkı + hareketli-blok bootstrap (`robust_eval.py`), 3 pencereli çok başlangıçlı değerlendirme, permütasyon testleri, adversarial validation (`adversarial_validation.csv`, `adversarial_by_sensor_set.csv`), yalnızca-zaman (run index) modeli (`time_proxy.py`), iç içe hiperparametre ayarı (`tuning.py`), 5 SPC/anomali yöntemi (`spc_variants.py`), kronolojik maliyet kontrolü, sıra-karıştırma negatif kontrolü (`permutation_control.py`), gaz-sensörü pozitif kontrolü ve AI4I (`control_datasets.py`).
+- Ana bulgular: aynı 471 koşuda RF PR-AUC rastgele CV 0,190 vs kronolojik 0,053 (eşleştirilmiş fark 0,137; %95 GA 0,054–0,278). Yalnızca run index kullanan model rastgele CV'de lift 1,88 (LogReg 1,81). Erken/geç koşular sensörlerden AUC ~0,99 ile ayrılıyor; "stabil" sensörlerde bile 0,915. Sıra karıştırılınca protokol farkı yok. Gaz-drift veri setinde macro-F1 0,99 -> 0,61–0,74.
+- Dürüstlük notları: AI4I'nin indeks sırasında durağan OLMADIĞI görüldü (339 hatanın 134'ü tek bloktta) ve negatif kontrol olarak sunulmadı. Kronolojik testte yalnızca 26 kusurlu var. Hipotezler pilot sonrası yazıldı.
+- Makale: `src/make_paper_final.py` -> `reports/Paper_final.docx/.pdf` (repoda takip edilmiyor). Gönderim öncesi engeller: `PRESUBMISSION_REVIEW.md`.
+
 ## 2. Veri kaynağı
 - UCI SECOM: https://archive.ics.uci.edu/dataset/179/secom (McCann & Johnston, 2008). Dosyalar: `secom.data`, `secom_labels.data`, `secom.names`. İndirme tarihi: 2026-10-05.
 - 1567 gözlem, 590 sensör, 104 kusurlu (%6,6), 19.07.2008 – 17.10.2008.

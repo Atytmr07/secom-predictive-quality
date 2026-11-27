@@ -1,0 +1,13 @@
+model,protocol,lift_mean,lift_sd
+Logistic regression,Blocked 5-fold,1.786,0.11
+Logistic regression,Chronological 70/30,1.827,0.466
+Logistic regression,Random stratified 5-fold,1.737,0.19
+Logistic regression,Walk-forward,1.975,0.338
+Random forest,Blocked 5-fold,2.348,0.235
+Random forest,Chronological 70/30,2.677,0.71
+Random forest,Random stratified 5-fold,2.314,0.243
+Random forest,Walk-forward,2.491,0.405
+XGBoost,Blocked 5-fold,2.12,0.292
+XGBoost,Chronological 70/30,2.237,0.61
+XGBoost,Random stratified 5-fold,2.115,0.138
+XGBoost,Walk-forward,2.24,0.374

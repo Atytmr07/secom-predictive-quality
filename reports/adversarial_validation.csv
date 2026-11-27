@@ -1,0 +1,6 @@
+comparison,adversarial_auc
+Chronological: first 70% vs last 30%,0.992
+Training runs 0-626 vs test window 626-939,0.997
+Training runs 0-940 vs test window 940-1253,0.998
+Training runs 0-1253 vs test window 1253-1567,0.996
+Control: random 70/30 assignment,0.506

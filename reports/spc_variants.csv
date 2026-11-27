@@ -1,0 +1,11 @@
+evaluation,method,n,failures,prauc,lift,lift_lo,lift_hi,roc,roc_lo,roc_hi
+Chronological 70/30,"Hotelling T² (PCA, 90% var.)",471,26,0.066,1.188,0.879,2.414,0.523,0.399,0.635
+Chronological 70/30,SPE / Q statistic (PCA residual),471,26,0.058,1.049,0.903,1.501,0.519,0.432,0.61
+Chronological 70/30,Combined index (T²/UCL + SPE/UCL),471,26,0.061,1.113,0.932,1.726,0.537,0.444,0.637
+Chronological 70/30,"k-NN distance in PCA space (k=5; He & Wang, 2007 style)",471,26,0.065,1.177,0.864,2.477,0.523,0.4,0.644
+Chronological 70/30,Isolation Forest (good runs only),471,26,0.057,1.041,0.835,1.706,0.494,0.377,0.607
+Three-window multi-origin (pooled),"Hotelling T² (PCA, 90% var.)",940,39,0.051,1.222,0.922,1.888,0.566,0.462,0.66
+Three-window multi-origin (pooled),SPE / Q statistic (PCA residual),940,39,0.043,1.04,0.8,1.579,0.505,0.381,0.628
+Three-window multi-origin (pooled),Combined index (T²/UCL + SPE/UCL),940,39,0.043,1.041,0.786,1.594,0.496,0.37,0.625
+Three-window multi-origin (pooled),"k-NN distance in PCA space (k=5; He & Wang, 2007 style)",940,39,0.053,1.279,0.912,2.072,0.563,0.447,0.671
+Three-window multi-origin (pooled),Isolation Forest (good runs only),940,39,0.072,1.729,0.867,2.868,0.532,0.438,0.62

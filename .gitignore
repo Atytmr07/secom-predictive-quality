@@ -5,3 +5,5 @@ data/secom.zip
 *.pyc
 reports/*.docx
 PLAN.md
+reports/*.pdf
+data/raw_extra/

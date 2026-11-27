@@ -21,16 +21,18 @@ def pooled(splits, pipe):
     return np.concatenate(idx), np.concatenate(ps)
 
 
-def summarize(name, proto, idx, p, rows, B=500):
+def summarize(name, proto, idx, p, rows, B=1000, L=30):
+    """Zaman sırasına göre sırala, sonra hareketli-blok bootstrap (blok=30 koşu) ile lift aralığı."""
+    o = np.argsort(idx, kind="stable"); idx, p = idx[o], p[o]
     yy = y.iloc[idx].values; base = yy.mean()
     ap, roc = average_precision_score(yy, p), roc_auc_score(yy, p)
     lifts = []
     for _ in range(B):
-        i = rng.integers(0, len(yy), len(yy))
+        st = rng.integers(0, len(yy) - L + 1, int(np.ceil(len(yy) / L))); i = np.concatenate([np.arange(s, s + L) for s in st])[:len(yy)]
         if yy[i].sum() > 0:
             lifts.append(average_precision_score(yy[i], p[i]) / yy[i].mean())
     lo, hi = np.percentile(lifts, [2.5, 97.5])
-    rows.append(dict(model=name, protocol=proto, n_test=len(yy), base_rate=base, prauc=ap, lift=ap / base,
+    rows.append(dict(model=name, protocol=proto, n_test=len(yy), failures=int(yy.sum()), base_rate=base, prauc=ap, lift=ap / base,
                      lift_lo=lo, lift_hi=hi, roc=roc))
 
 

@@ -1,0 +1,121 @@
+model,protocol,perm,lift
+Logistic regression,Random stratified 5-fold,0,1.8183307112604965
+Logistic regression,Blocked 5-fold,0,1.8292599854635783
+Logistic regression,Chronological 70/30,0,1.205445078006913
+Logistic regression,Walk-forward,0,1.894678638140459
+Logistic regression,Random stratified 5-fold,1,1.5692148755699917
+Logistic regression,Blocked 5-fold,1,1.5828601036413266
+Logistic regression,Chronological 70/30,1,1.4332829652135863
+Logistic regression,Walk-forward,1,2.0785762581533422
+Logistic regression,Random stratified 5-fold,2,1.8536372540783579
+Logistic regression,Blocked 5-fold,2,1.723001613503055
+Logistic regression,Chronological 70/30,2,1.6959703429257926
+Logistic regression,Walk-forward,2,1.8391742954411125
+Logistic regression,Random stratified 5-fold,3,1.5454658361546116
+Logistic regression,Blocked 5-fold,3,1.817187852754904
+Logistic regression,Chronological 70/30,3,2.191725995190606
+Logistic regression,Walk-forward,3,1.9266379999464007
+Logistic regression,Random stratified 5-fold,4,1.433195935512112
+Logistic regression,Blocked 5-fold,4,1.8989306363591714
+Logistic regression,Chronological 70/30,4,2.256026008406935
+Logistic regression,Walk-forward,4,2.2986953199208893
+Logistic regression,Random stratified 5-fold,5,1.8496265044863776
+Logistic regression,Blocked 5-fold,5,1.8066005370558176
+Logistic regression,Chronological 70/30,5,2.108894791926917
+Logistic regression,Walk-forward,5,2.482234737710146
+Logistic regression,Random stratified 5-fold,6,1.6222909076191536
+Logistic regression,Blocked 5-fold,6,1.8690668237923325
+Logistic regression,Chronological 70/30,6,2.0272888698847678
+Logistic regression,Walk-forward,6,1.9870393185376007
+Logistic regression,Random stratified 5-fold,7,2.060341030925817
+Logistic regression,Blocked 5-fold,7,1.781925731241265
+Logistic regression,Chronological 70/30,7,1.4376115639926064
+Logistic regression,Walk-forward,7,1.354722695764815
+Logistic regression,Random stratified 5-fold,8,1.7502375468361673
+Logistic regression,Blocked 5-fold,8,1.9179151037426816
+Logistic regression,Chronological 70/30,8,2.5781587033790507
+Logistic regression,Walk-forward,8,2.2919810206607907
+Logistic regression,Random stratified 5-fold,9,1.8674805418548563
+Logistic regression,Blocked 5-fold,9,1.6350882965616695
+Logistic regression,Chronological 70/30,9,1.3345751418649745
+Logistic regression,Walk-forward,9,1.5990201067178078
+Random forest,Random stratified 5-fold,0,2.081806264462288
+Random forest,Blocked 5-fold,0,2.412975417033145
+Random forest,Chronological 70/30,0,2.1593568123602616
+Random forest,Walk-forward,0,2.45443761199023
+Random forest,Random stratified 5-fold,1,2.52113960265365
+Random forest,Blocked 5-fold,1,2.0480415309234443
+Random forest,Chronological 70/30,1,1.9735547492355399
+Random forest,Walk-forward,1,2.128338088019946
+Random forest,Random stratified 5-fold,2,2.0405577932081855
+Random forest,Blocked 5-fold,2,2.257702102189189
+Random forest,Chronological 70/30,2,2.790818415333264
+Random forest,Walk-forward,2,2.0815559742118594
+Random forest,Random stratified 5-fold,3,2.5402765998798764
+Random forest,Blocked 5-fold,3,2.663035144467
+Random forest,Chronological 70/30,3,2.4971851474639943
+Random forest,Walk-forward,3,2.7650564597332234
+Random forest,Random stratified 5-fold,4,1.9103069670633357
+Random forest,Blocked 5-fold,4,2.2454831766519066
+Random forest,Chronological 70/30,4,2.311104783665928
+Random forest,Walk-forward,4,2.798498240762011
+Random forest,Random stratified 5-fold,5,2.4434060615176416
+Random forest,Blocked 5-fold,5,2.2111723375312042
+Random forest,Chronological 70/30,5,2.1833646675728136
+Random forest,Walk-forward,5,2.657751883379298
+Random forest,Random stratified 5-fold,6,2.454281085059104
+Random forest,Blocked 5-fold,6,2.3201642271661522
+Random forest,Chronological 70/30,6,4.1749767273616
+Random forest,Walk-forward,6,2.5280876436642856
+Random forest,Random stratified 5-fold,7,2.2133367277922122
+Random forest,Blocked 5-fold,7,2.1222237821311123
+Random forest,Chronological 70/30,7,3.0979133761237656
+Random forest,Walk-forward,7,1.8479171606741331
+Random forest,Random stratified 5-fold,8,2.3059369973515085
+Random forest,Blocked 5-fold,8,2.3906992025634155
+Random forest,Chronological 70/30,8,3.4618413885564117
+Random forest,Walk-forward,8,3.237754421885655
+Random forest,Random stratified 5-fold,9,2.628411439929041
+Random forest,Blocked 5-fold,9,2.810532269364318
+Random forest,Chronological 70/30,9,2.119460862154982
+Random forest,Walk-forward,9,2.410304418049016
+XGBoost,Random stratified 5-fold,0,2.1182954852702744
+XGBoost,Blocked 5-fold,0,2.0794094163120316
+XGBoost,Chronological 70/30,0,2.133375186786359
+XGBoost,Walk-forward,0,2.331716077568405
+XGBoost,Random stratified 5-fold,1,2.1023177059795333
+XGBoost,Blocked 5-fold,1,1.975153038182248
+XGBoost,Chronological 70/30,1,1.9744966730494016
+XGBoost,Walk-forward,1,2.0141581638659463
+XGBoost,Random stratified 5-fold,2,2.251694777722749
+XGBoost,Blocked 5-fold,2,1.9161633704958785
+XGBoost,Chronological 70/30,2,2.1897745682816048
+XGBoost,Walk-forward,2,1.8621631126283051
+XGBoost,Random stratified 5-fold,3,2.3313650261334877
+XGBoost,Blocked 5-fold,3,2.269502330545964
+XGBoost,Chronological 70/30,3,1.8652032487782133
+XGBoost,Walk-forward,3,2.4620258395136316
+XGBoost,Random stratified 5-fold,4,1.8355056262546106
+XGBoost,Blocked 5-fold,4,1.851831623400385
+XGBoost,Chronological 70/30,4,2.1851174523507426
+XGBoost,Walk-forward,4,2.7351100682005547
+XGBoost,Random stratified 5-fold,5,2.1552944307120563
+XGBoost,Blocked 5-fold,5,1.9005715247039114
+XGBoost,Chronological 70/30,5,1.8259422566699584
+XGBoost,Walk-forward,5,2.1346330698533564
+XGBoost,Random stratified 5-fold,6,2.111682454100577
+XGBoost,Blocked 5-fold,6,2.043631815924103
+XGBoost,Chronological 70/30,6,3.9063413597188483
+XGBoost,Walk-forward,6,2.4391084531976355
+XGBoost,Random stratified 5-fold,7,2.1998867832366478
+XGBoost,Blocked 5-fold,7,1.968222473702347
+XGBoost,Chronological 70/30,7,2.320688661814619
+XGBoost,Walk-forward,7,1.6546797523602885
+XGBoost,Random stratified 5-fold,8,2.036736152177959
+XGBoost,Blocked 5-fold,8,2.409080194546037
+XGBoost,Chronological 70/30,8,2.1135181926570668
+XGBoost,Walk-forward,8,2.7860507804920402
+XGBoost,Random stratified 5-fold,9,2.004406633858223
+XGBoost,Blocked 5-fold,9,2.7887887491418355
+XGBoost,Chronological 70/30,9,1.8547293097562971
+XGBoost,Walk-forward,9,1.976640052430593

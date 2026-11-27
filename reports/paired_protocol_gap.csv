@@ -1,0 +1,16 @@
+model,protocol,window,prauc,lift,lo,hi
+Logistic regression,Random CV,"last 30% (n=471, 26 failures)",0.187,3.395,1.616,6.107
+Logistic regression,Blocked CV,"last 30% (n=471, 26 failures)",0.086,1.559,0.983,2.965
+Logistic regression,Chronological,"last 30% (n=471, 26 failures)",0.065,1.184,0.715,2.514
+Logistic regression,Gap: Random CV minus Chronological (PR-AUC),same runs,0.122,,0.034,0.258
+Logistic regression,Gap: Blocked CV minus Chronological (PR-AUC),same runs,0.021,,-0.028,0.094
+Random forest,Random CV,"last 30% (n=471, 26 failures)",0.19,3.439,1.847,6.156
+Random forest,Blocked CV,"last 30% (n=471, 26 failures)",0.064,1.168,0.762,2.394
+Random forest,Chronological,"last 30% (n=471, 26 failures)",0.053,0.953,0.585,1.69
+Random forest,Gap: Random CV minus Chronological (PR-AUC),same runs,0.137,,0.054,0.278
+Random forest,Gap: Blocked CV minus Chronological (PR-AUC),same runs,0.012,,-0.011,0.061
+XGBoost,Random CV,"last 30% (n=471, 26 failures)",0.136,2.465,1.387,4.137
+XGBoost,Blocked CV,"last 30% (n=471, 26 failures)",0.081,1.469,0.927,3.073
+XGBoost,Chronological,"last 30% (n=471, 26 failures)",0.058,1.051,0.63,1.774
+XGBoost,Gap: Random CV minus Chronological (PR-AUC),same runs,0.078,,0.028,0.155
+XGBoost,Gap: Blocked CV minus Chronological (PR-AUC),same runs,0.023,,-0.013,0.106
