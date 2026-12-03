@@ -11,7 +11,7 @@ B = lambda s: d.add_paragraph(s, style="List Bullet")
 
 d.add_heading("Report 1: Literature Review and Research Problem", 0)
 d.add_heading("Predictive Quality in Semiconductor Manufacturing: Can Defect-Prediction Models Survive Process Drift?", 2)
-P("Atay Tümer (ID: [number]) · Nurbanu Sarı (ID: [number])\nIndependent Study and Industrial Applications · Due: 16 October 2026")
+P("Atay Tümer · Nurbanu Sarı\nIndependent Study and Industrial Applications · Due: 16 October 2026")
 
 # ---------------------------------------------------------------- 1
 H("1. Introduction to the Research Topic")

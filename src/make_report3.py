@@ -60,8 +60,8 @@ LP = lambda m, p: permc[(permc.model == m) & (permc.protocol == p)].lift_mean.il
 # ================================================================== TITLE
 d.add_heading("Report 3: Data Analysis and Findings", 0)
 center("Predictive Quality in Semiconductor Manufacturing: Does the Validation Protocol Inflate Defect-Prediction Performance?", bold=True)
-center("Atay Tümer (ID: [number]) · Nurbanu Sarı (ID: [number])")
-center("Independent Study and Industrial Applications · [Department, University]")
+center("Atay Tümer · Nurbanu Sarı")
+center("Independent Study and Industrial Applications")
 center("4 December 2026", italic=True)
 P("This report implements the methodology of Report 2 on the SECOM dataset and presents the actual results. Report 1 defined the problem and the research gap; Report 2 defined the research questions (RQ1–RQ4), the hypotheses (H1–H4) and the methods. All numbers in this report were produced by running the project code (https://github.com/Atytmr07/secom-predictive-quality) with fixed random seeds; no value was typed in by hand.")
 

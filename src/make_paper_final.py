@@ -68,8 +68,7 @@ n_worse = int((cch.test_cost_model > cch.test_best_trivial).sum())
 
 # ================================================================== FRONT MATTER
 d.add_heading("Random Validation Overstates Defect-Prediction Performance on the SECOM Benchmark: A Paired, Time-Aware Evaluation with Mechanism Tests and Control Experiments", 0)
-center("Atay Tümer¹, Nurbanu Sarı¹")
-center("¹ [Department, University, City, Country]", italic=True)
+center("Atay Tümer, Nurbanu Sarı")
 center("Corresponding author: [name, e-mail]")
 
 H("Abstract")
