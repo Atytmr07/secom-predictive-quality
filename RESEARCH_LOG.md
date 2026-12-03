@@ -33,6 +33,11 @@ Durum: **Özet** = sadece özet/yayıncı sayfası görüldü (AI ile tarandı).
 - Dürüstlük notları: AI4I'nin indeks sırasında durağan OLMADIĞI görüldü (339 hatanın 134'ü tek bloktta) ve negatif kontrol olarak sunulmadı. Kronolojik testte yalnızca 26 kusurlu var. Hipotezler pilot sonrası yazıldı.
 - Makale: `src/make_paper_final.py` -> `reports/Paper_final.docx/.pdf` (repoda takip edilmiyor). Gönderim öncesi engeller: `PRESUBMISSION_REVIEW.md`.
 
+### 2026-12-03 – Report 3 hazırlandı
+- `src/make_report3.py` -> `reports/Report3_Data_Analysis.docx/.pdf` (19 sayfa, 17 tablo, 10 figür). Bölümler hocanın istediği sırada: veri hazırlama, EDA, uygulama (Report 2'den sapmalar açıkça listelendi), sonuçlar, karşılaştırma, tartışma, RQ cevapları, sonuç.
+- EDA çıktıları İngilizce üretildi: `top_sensor_stats.csv`, `fig_eda_extra.png`, `fig_boxplots.png`, `fig_corr.png`.
+- Report 3'te Report 2'nin RQ1–RQ4 ve H1–H4 yapısı korundu; makaledeki RQ1–RQ5 yapısı ayrıdır.
+
 ## 2. Veri kaynağı
 - UCI SECOM: https://archive.ics.uci.edu/dataset/179/secom (McCann & Johnston, 2008). Dosyalar: `secom.data`, `secom_labels.data`, `secom.names`. İndirme tarihi: 2026-10-05.
 - 1567 gözlem, 590 sensör, 104 kusurlu (%6,6), 19.07.2008 – 17.10.2008.
