@@ -39,7 +39,7 @@ def table(caption, header, rows, size=10):
 # ------------------------------------------------------------------ title block
 d.add_heading("Report 2: Methodology and Research Design", 0)
 center("Predictive Quality in Semiconductor Manufacturing: Does the Validation Protocol Inflate Defect-Prediction Performance?", bold=True)
-center("[Student Name 1] (ID: [number]) · [Student Name 2] (ID: [number])")
+center("Atay Tümer (ID: [number]) · Nurbanu Sarı (ID: [number])")
 center("Independent Study and Industrial Applications · [Department, University]")
 center("13 November 2026", italic=True)
 
