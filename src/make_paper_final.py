@@ -68,23 +68,24 @@ n_worse = int((cch.test_cost_model > cch.test_best_trivial).sum())
 
 # ================================================================== FRONT MATTER
 d.add_heading("Random Validation Overstates Defect-Prediction Performance on the SECOM Benchmark: A Paired, Time-Aware Evaluation with Mechanism Tests and Control Experiments", 0)
-center("Atay Tümer, Nurbanu Sarı")
-center("Corresponding author: [name, e-mail]")
+center("Atay Tümer, Nurbanu Sarı, Sueda Yurdakonar")
+center("Independent Study and Industrial Applications · Final paper (Report 4) · December 2026", italic=True)
 
 H("Abstract")
-P(f"Studies on the public SECOM semiconductor dataset usually report results from random cross-validation, although production data are ordered in time. This study quantifies how much the validation protocol inflates the apparent skill of defect-prediction models, identifies the mechanism, and checks the consequences for monitoring and cost decisions. Logistic regression, random forest and XGBoost were evaluated on 1,567 production runs (104 failures) under random, blocked, chronological and walk-forward validation, with a paired design that scores all protocols on the same runs and a moving-block bootstrap for inference. On the same 471 runs, random forest reached a PR-AUC of {f3(PAIR('Random forest','Random CV').prauc)} under random cross-validation and {f3(PAIR('Random forest','Chronological').prauc)} under chronological validation, a paired difference of {f3(gap_rf.prauc)} (95% CI {f3(gap_rf.lo)} to {f3(gap_rf.hi)}); the chronological result could not be distinguished from chance. A predictor that sees only the run order reached a lift of {f2(to_r.lift)} under random cross-validation, comparable to sensor-based logistic regression ({f2(lr_r.lift)}), and early and late runs were separable from the sensors with an ROC-AUC of {f2(adv.adversarial_auc.iloc[0])}. Nested tuning, five monitoring baselines and removal of drifting sensors did not restore performance. A cost saving of about {cost10_save:.0f}% seen in cross-validation disappeared when the threshold was fixed on earlier runs. Control experiments with shuffled run order and with a strongly drifting gas-sensor dataset support a temporal explanation. Only 26 failures fall in the chronological test set, so intervals are wide.")
-P("Highlights")
+ABS = P(f"Studies on the public SECOM semiconductor dataset usually report results from random cross-validation, although production data are ordered in time, and one recent preprint has already reported a drop under chronological evaluation. This study independently quantifies how much the validation protocol inflates the apparent skill of defect-prediction models, identifies the mechanism, and checks the consequences for monitoring and cost decisions. Logistic regression, random forest and XGBoost were evaluated on 1,567 production runs (104 failures) under random, blocked, chronological and walk-forward validation, with a paired design that scores all protocols on the same runs and a moving-block bootstrap for inference. On the same 471 runs, random forest reached a PR-AUC of {f3(PAIR('Random forest','Random CV').prauc)} under random cross-validation and {f3(PAIR('Random forest','Chronological').prauc)} under chronological validation, a paired difference of {f3(gap_rf.prauc)} (95% CI {f3(gap_rf.lo)} to {f3(gap_rf.hi)}); the chronological result could not be distinguished from chance. A predictor that sees only the run order reached a lift of {f2(to_r.lift)} under random cross-validation, comparable to sensor-based logistic regression ({f2(lr_r.lift)}), and early and late runs were separable from the sensors with an ROC-AUC of {f2(adv.adversarial_auc.iloc[0])}. Blocked cross-validation with a gap of 100 runs between training and test blocks removed the skill of every model and of the run-order predictor, which points to temporal proximity as the mechanism. Nested tuning, five monitoring baselines and removal of drifting sensors did not restore performance. A cost saving of about {cost10_save:.0f}% seen in cross-validation disappeared when the threshold was fixed on earlier runs, and a recall-oriented screening rule did not catch significantly more failures than random flagging of the same size. Control experiments with shuffled run order and with a strongly drifting gas-sensor dataset support a temporal explanation. Only 26 failures fall in the chronological test set, so intervals are wide.")
+HL = P("Highlights")
 B(f"Random cross-validation overstated lift on SECOM; on identical runs the paired PR-AUC gap for random forest was {f3(gap_rf.prauc)} (95% CI {f3(gap_rf.lo)} to {f3(gap_rf.hi)}).")
 B(f"A predictor that sees only the run order reaches lift {f2(to_r.lift)} under random cross-validation, matching logistic regression on 590 sensors.")
 B(f"Early and late runs are separable from sensors alone (ROC-AUC {f2(adv.adversarial_auc.iloc[0])}); removing 'drifting' sensors does not help.")
 B("Nested tuning and five SPC/anomaly baselines do not recover out-of-time skill; the cross-validated cost saving disappears.")
-B("A shuffled-order negative control and a gas-drift positive control support the temporal explanation.")
-P("Keywords: predictive quality; validation protocol; temporal leakage; concept drift; statistical process control; semiconductor manufacturing")
+B("A shuffled-order negative control, a gas-drift positive control and a purged blocked validation support the temporal explanation.")
+B("A recall-oriented screening rule fixed on earlier runs does not catch significantly more failures than random flagging.")
+KW = P("Keywords: predictive quality; validation protocol; temporal leakage; concept drift; statistical process control; semiconductor manufacturing")
 
 # ================================================================== BODY (static sections)
 S.intro(H, P, B)
 S.related(H, P)
-S.methodology(H, P, B, eq)
+S.methodology(H, P, B, eq, figure)
 
 # ================================================================== DATA
 H("4. Data")
@@ -223,15 +224,35 @@ rows = [(("Random forest" if a == "RandomForest" else a), b, c, d_, e, f, g) for
 t_c2 = table("Chronological cost check: threshold chosen on out-of-fold predictions in the first 70% of runs and applied to the last 30% (471 runs, 26 failures). A positive percentage means the model costs more than the better trivial strategy.", ["Model", "C_FN / C_FP", "Threshold", "Model cost", "Inspect nothing", "Inspect everything", "Model vs best trivial"], rows, size=8.5)
 P(f"With cross-validated scores, the model-based threshold had a lower total cost than both trivial strategies at all four ratios (Table {t_c1}), for example {int(cost10.model_cost)} against {int(cost10.no_inspection)} (inspect nothing) and {int(cost10.full_inspection)} (inspect everything) at a ratio of 10, a saving of about {cost10_save:.0f}%. When the threshold was fixed on earlier runs and applied to later ones, the model cost more than the better trivial strategy in {n_worse} of 12 model–ratio combinations and equalled it in the remaining {12 - n_worse} (Table {t_c2}). H5 is supported: the cross-validated saving did not survive. The cost ratios are assumptions, so the contrast between the two analyses, not the absolute numbers, is the finding.")
 
+H("5.9 Blocked validation with a gap between training and test blocks (RQ2)", 2)
+pg = pd.read_csv(R + "purged_blocked_cv.csv"); PG = lambda m, g: pg[(pg.model == m) & (pg.protocol == f"Blocked 5-fold, gap {g}")].iloc[0]
+rows = []
+for m in ("Logistic regression", "Random forest", "XGBoost", "Run index only (kNN)"):
+    mk = {"Logistic regression": "LogReg (class_weight)", "Random forest": "RandomForest"}.get(m, m)
+    for g in (0, 30, 100):
+        r = PG(mk, g); rows.append((m, g, f2(r.lift), f"{f2(r.lift_lo)}–{f2(r.lift_hi)}", f3(r.roc)))
+t_pg = table("Blocked five-fold validation on all 1,567 runs (104 failures) with a gap of g runs removed from the training set on each side of the test block. The last model sees only the run index.", ["Model", "Gap g (runs)", "Lift", "95% CI of lift", "ROC-AUC"], rows)
+rf0, rf30, rf100, to100 = PG("RandomForest", 0), PG("RandomForest", 30), PG("RandomForest", 100), PG("Run index only (kNN)", 100)
+inc100 = all(PG(k, 100).lift_lo <= 1 <= PG(k, 100).lift_hi for k in ("RandomForest", "XGBoost", "Run index only (kNN)"))
+P(f"If random and blocked validation are optimistic because neighbouring runs share a local defect rate and a local sensor profile, removing the neighbours of the test block from the training set should remove the apparent skill, for the sensor-based models and for the run-order predictor alike (Table {t_pg}). A gap of 30 runs did not change the picture: random forest had a lift of {f2(rf30.lift)} (gap 0: {f2(rf0.lift)}) and the run-order predictor {f2(PG('Run index only (kNN)', 30).lift)}. With a gap of 100 runs the lifts fell to {f2(PG('LogReg (class_weight)', 100).lift)} for logistic regression, {f2(rf100.lift)} for random forest, {f2(PG('XGBoost', 100).lift)} for XGBoost and {f2(to100.lift)} for the run-order predictor, and the intervals of random forest, XGBoost and the run-order predictor " + ("all included 1" if inc100 else "did not all include 1") + ". The dependence that random folds exploit therefore reaches over more than 30 but not much more than 100 runs, about one to two weeks of production at the observed rate, and once it is removed neither the sensors nor the run index carries skill. A gap also reduces the training set, so this result alone cannot exclude an effect of training size; the shuffled-order control in Section 5.4 addresses that point, because shrinking the training set there did not reduce lift. The analysis is exploratory and was added after the grey-literature search.")
+
+H("5.10 A recall-oriented screening rule compared with random flagging (RQ5)", 2)
+sc = pd.read_csv(R + "screening_operating_point.csv")
+rows = [("Logistic regression" if r.model.startswith("LogReg") else ("Random forest" if r.model == "RandomForest" else r.model), f3(r.threshold), f"{int(r.flagged)} ({100 * r.flagged_share:.1f}%)", f"{int(r.caught)} of {int(r.failures)}", f2(r.recall), f3(r.precision) if r.precision == r.precision else "–", f2(r.enrichment) if r.enrichment == r.enrichment else "–", f"{r.expected_hits_random:.1f}", f3(r.p_hypergeom)) for _, r in sc.iterrows()]
+rows.append(("Preprint, XGBoost (reported values)", "–", "323 (68.6%)", "23 of 26", "0.88", "0.071", "1.29", "17.8", "0.016"))
+t_sc = table("Screening rule: threshold maximising F2 on runs 60–70%, applied to the last 30% of runs (471 runs, 26 failures). Enrichment is precision divided by the defect rate; the last two columns give the number of failures expected in a random flagged set of the same size and the hypergeometric probability of catching at least as many. The last row restates the values reported by Allahverdi and Akbarzadeh (2026) with enrichment and probability computed from them by us.", ["Model", "Threshold", "Flagged", "Failures caught", "Recall", "Precision", "Enrichment", "Expected if random", "p"], rows, size=8)
+rfs = sc[sc.model == "RandomForest"].iloc[0]
+P(f"A recall-oriented rule can look attractive because recall is high even when ranking skill is weak. With our random forest the rule flagged {100 * rfs.flagged_share:.0f}% of the last 30% of runs and caught {int(rfs.caught)} of {int(rfs.failures)} failures (recall {f2(rfs.recall)}), but a random flagged set of that size would be expected to catch {rfs.expected_hits_random:.1f}, and the enrichment was only {f2(rfs.enrichment)} (p = {f2(rfs.p_hypergeom)}; Table {t_sc}). Logistic regression and XGBoost chose thresholds that flagged few runs and caught almost none of the failures. Recall obtained by flagging most of the production is not evidence of prediction. The preprint reports an XGBoost rule that caught 23 of 26 failures while flagging 323 of 471 runs; from these reported values we compute a precision of 0.071, an enrichment of 1.29 and a hypergeometric probability of 0.016 for catching at least 23 of 26 in a random set of 323 runs. That is a small but non-zero enrichment, and our models did not reproduce it with our pipeline. Differences in preprocessing, tuning and thresholds prevent a direct comparison, and the result for any single threshold on 26 failures is unstable; the lesson is that screening claims should be reported with the enrichment over random flagging and its uncertainty. The cost analysis in Section 5.8 reached the same conclusion from the economic side. This analysis is exploratory.")
+
 # ================================================================== DISCUSSION
 H("6. Discussion")
 P(f"The paired comparison shows that random cross-validation overstates the skill of defect-prediction models on SECOM, by an amount that matters. For random forest, the best model under random validation, the lift on the same runs was {f2(PAIR('Random forest','Random CV').lift)} under random cross-validation and {f2(PAIR('Random forest','Chronological').lift)} under chronological validation. The effect appeared for all three models, in three consecutive windows, and with tuned hyperparameters. The reported moving-block intervals are wide because the test periods contain few failures, and they probably understate long-range dependence. The direction of the effect, however, is consistent across every analysis we ran.")
-P(f"The mechanism is, to a large extent, temporal confounding. Failures are not spread evenly over the three months (11.8% in the first 500 runs, 4.2% afterwards), the sensors identify the period almost perfectly (adversarial ROC-AUC {f2(adv.adversarial_auc.iloc[0])}), and a predictor that sees only the run order already reaches the lift of sensor-based logistic regression under random cross-validation. A model evaluated on random folds can therefore be rewarded for recognising the period of a run and returning the local defect rate, which is not defect prediction. Blocked cross-validation with five blocks removed most of the paired gap, but the time-only predictor still showed a lift of {f2(tonly.loc['Blocked 5-fold (all runs)'].lift)} under it, so five-block designs are not a guarantee against this effect. This is consistent with the general guidance that dependent data call for blocked or forward-looking evaluation (Bergmeir & Benítez, 2012; Roberts et al., 2017; Cerqueira et al., 2020), and it adds a concrete, testable diagnostic: if a feature-free predictor based on the run order beats chance under the validation scheme in use, the scheme is rewarding time.")
+P(f"The mechanism is, to a large extent, temporal confounding. Failures are not spread evenly over the three months (11.8% in the first 500 runs, 4.2% afterwards), the sensors identify the period almost perfectly (adversarial ROC-AUC {f2(adv.adversarial_auc.iloc[0])}), and a predictor that sees only the run order already reaches the lift of sensor-based logistic regression under random cross-validation. A model evaluated on random folds can therefore be rewarded for recognising the period of a run and returning the local defect rate, which is not defect prediction. Blocked cross-validation with five blocks removed most of the paired gap, but the time-only predictor still showed a lift of {f2(tonly.loc['Blocked 5-fold (all runs)'].lift)} under it, so five-block designs are not a guarantee against this effect. Removing a gap of 100 runs around each test block (Section 5.9) eliminated the apparent skill of every model and of the run-order predictor, which fits the proximity explanation and shows how wide the zone of temporal dependence is. This is consistent with the general guidance that dependent data call for blocked or forward-looking evaluation (Bergmeir & Benítez, 2012; Roberts et al., 2017; Cerqueira et al., 2020), and it adds a concrete, testable diagnostic: if a feature-free predictor based on the run order beats chance under the validation scheme in use, the scheme is rewarding time.")
 P("The control experiments support this reading. In the gas-sensor dataset with documented drift, the gap between random and chronological evaluation was very large, as expected. The shuffled-order control (Section 5.4) tests whether the SECOM gap could be an artefact of the pipeline, for example of smaller training sets under chronological validation.")
 P("Sensor drift in the sense of single-sensor distribution shift is real here (61% of usable sensors), and it is predictable from the training period, but it does not explain the loss in the simple way. Training on sensors that looked stable within the training period did not help, because those sensors still reveal the period when taken together. The relevant change is therefore multivariate and systematic, closer to a batch or regime effect than to a handful of drifting sensors. We did not identify its physical cause, and the anonymity of the sensors prevents it. The drift literature (Gama et al., 2014; Hinder et al., 2024) would call for locating and explaining the change, which requires domain knowledge that SECOM does not provide.")
 P("The classical and anomaly-based baselines did not do better than the supervised models on later runs, so the difficulty is not simply a matter of preferring SPC to machine learning. None of the five baselines had detectable skill, and neither did the models. We did not tune the baselines, and the finding applies only to the configurations tested.")
 P("From an Industrial Engineering point of view, the cost analysis is the most practical result. A model that appears to cut inspection-related cost by about a third in cross-validation did not beat the better trivial strategy once the threshold was fixed on earlier runs. The same optimistic validation that inflates a statistical score therefore also inflates an economic conclusion. A plant relying on random cross-validation could adopt a model that has no value on future production.")
-P("Relation to previous studies. Our PR-AUC and lift values cannot be compared directly with the high accuracy and AUROC values reported in some SECOM studies (Nuhu et al., 2023; Zheng et al., 2025), because metrics, positive class and validation designs differ and could not be checked in full text. Our results suggest what to check in such studies: whether resampling and feature selection were applied inside the training folds, whether any time-ordered evaluation was performed, and whether a time-only baseline would already reach the reported performance. Our findings agree in direction with reports of strong degradation of models over time on gas-sensor data (Jourdan et al., 2021) and with the warnings on leakage in machine-learning-based science (Kaufman et al., 2012; Kapoor & Narayanan, 2023).")
+P("Relation to previous studies. A preprint by Allahverdi and Akbarzadeh (2026) reached the same direction independently: a random-forest ROC-AUC of 0.768 under random cross-validation and rolling-origin values between 0.514 and 0.599. Our paired chronological ROC-AUC values are of the same order, so the two studies support each other, and neither can claim the basic observation as new in isolation. Our added value lies in the paired same-runs design with dependence-aware intervals, in the tests of the explanation (run-order predictor, adversarial validation, purged blocks, controls with known answers), in the negative result on sensor drift, and in the decision-level checks. Our PR-AUC and lift values cannot be compared directly with the high accuracy and AUROC values reported in other SECOM studies (Nuhu et al., 2023; Zheng et al., 2025; Farrag et al., 2024), because metrics, positive class and validation designs differ and could not be checked in full text. Our results suggest what to check in such studies: whether resampling and feature selection were applied inside the training folds, whether any time-ordered evaluation was performed, and whether a time-only baseline would already reach the reported performance. Our findings agree in direction with reports of strong degradation of models over time on gas-sensor data (Jourdan et al., 2021) and with the warnings on leakage in machine-learning-based science (Kaufman et al., 2012; Kapoor & Narayanan, 2023).")
 H("6.1 Recommendations for evaluating predictive-quality models", 2)
 for t_ in ["Report at least one forward-in-time evaluation (chronological split or walk-forward) next to any random cross-validation.",
            "Compare protocols on the same test runs with a paired design and report intervals that respect temporal dependence, such as a moving-block bootstrap.",
@@ -243,40 +264,43 @@ for t_ in ["Report at least one forward-in-time evaluation (chronological split 
 
 # ================================================================== CONCLUSION / LIMITATIONS
 H("7. Conclusion")
-P(f"On the SECOM benchmark, random cross-validation overstated the skill of defect-prediction models: on identical runs, random forest's PR-AUC was {f3(PAIR('Random forest','Random CV').prauc)} under random cross-validation and {f3(PAIR('Random forest','Chronological').prauc)} under chronological validation, which was not distinguishable from chance. A predictor that sees only the run order matches logistic regression under random cross-validation, and the sensors encode the period of a run almost perfectly, so random folds reward temporal recognition. Tuning, five monitoring baselines and removal of drifting sensors did not restore out-of-time skill, and a cost saving of about a third in cross-validation did not survive a threshold fixed on earlier runs. Control experiments support a temporal explanation. Studies of predictive quality on time-ordered production data should report forward-in-time, paired and cost-based evaluations, and negative out-of-time results should be reported as findings.")
+P(f"On the SECOM benchmark, random cross-validation overstated the skill of defect-prediction models: on identical runs, random forest's PR-AUC was {f3(PAIR('Random forest','Random CV').prauc)} under random cross-validation and {f3(PAIR('Random forest','Chronological').prauc)} under chronological validation, which was not distinguishable from chance. A predictor that sees only the run order matches logistic regression under random cross-validation, and the sensors encode the period of a run almost perfectly, so random folds reward temporal recognition. Tuning, five monitoring baselines and removal of drifting sensors did not restore out-of-time skill, and a cost saving of about a third in cross-validation did not survive a threshold fixed on earlier runs; a recall-oriented screening rule did not catch significantly more failures than random flagging in our models. Control experiments and a purged blocked validation support a temporal explanation. A recent preprint reached the same direction on the same data, so the contribution of this study is the paired design, the tests of the explanation and the decision-level checks, not the observation itself. Studies of predictive quality on time-ordered production data should report forward-in-time, paired and cost-based evaluations, and negative out-of-time results should be reported as findings.")
 H("8. Limitations and Future Research")
 for t_ in ["The main results rest on one real manufacturing dataset from one process and period. The control datasets support the evaluation approach but are not defect-prediction studies on real production data, and a second real manufacturing dataset with timestamps is needed to test generality.",
            "Few failures: 104 in total and 26 in the last 30%. Intervals are wide, and the moving-block bootstrap does not capture long-range dependence. The differences among the time-aware protocols cannot be ranked.",
-           "Five-block blocked cross-validation was used; other blocking schemes with gaps between training and test blocks were not tested.",
+           "Purged blocked validation used two gap sizes (30 and 100 runs) and cannot separate the effect of removing neighbours from that of a smaller training set; the shuffled-order control argues against the latter but is not a complete answer.",
            "Sensors are anonymous, so domain-based feature engineering and a physical explanation of the multivariate time signal were not possible.",
            "Only three standard models and five baselines were tested, with limited tuning budgets (ten random configurations); other methods, such as adaptive or online learning, might behave differently.",
            "Cost ratios are assumed because no plant cost data are available.",
            "The hypotheses were formulated after a pilot run, and several analyses (adversarial validation, time-only baseline, controls, tuning and baselines) were added afterwards; the study is partly exploratory.",
-           "The literature review relies on abstracts and publisher or index pages, not on full texts. Statements on what other SECOM studies did or did not do must be confirmed before submission."]:
+           "The literature review relies on abstracts and publisher or index pages, not on full texts, and the grey-literature search was limited. A preprint on the same question appeared during the work and could be compared only on its reported numbers; statements on what other SECOM studies did or did not do should be confirmed from full texts."]:
     B(t_)
-P("Future work should repeat the protocol comparison and the diagnostics on further real manufacturing datasets with timestamps, test blocked schemes with gaps and drift-adaptive approaches such as sliding-window retraining, locate the sensors or process steps that carry the time signature with domain experts, and use real cost data.")
+P("Future work should repeat the protocol comparison and the diagnostics on further real manufacturing datasets with timestamps, test blocked schemes with more gap sizes and drift-adaptive approaches such as sliding-window retraining, locate the sensors or process steps that carry the time signature with domain experts, and use real cost data.")
 
 H("Declarations")
 P("Data availability. SECOM, Gas Sensor Array Drift and AI4I 2020 are public UCI datasets (https://archive.ics.uci.edu/dataset/179/secom, /224, /601). Code, figures and result tables are available at https://github.com/Atytmr07/secom-predictive-quality.")
 P("Ethics. The study uses public, anonymised or synthetic industrial datasets and involves no human participants.")
-P("Author contributions (CRediT). [To be completed by the authors, for example: Conceptualization; Methodology; Software; Formal analysis; Writing – original draft; Writing – review and editing.]")
-P("Conflict of interest. [To be confirmed by the authors: none declared.]")
-P("Funding. [To be confirmed by the authors: no external funding.]")
-P("Use of AI tools. An AI assistant (Claude, Anthropic) was used to help write and debug the analysis code, to draft text and to search for literature. [Authors to confirm and adapt:] The authors take responsibility for the accuracy of the analysis, the reported results and the references, and all reported numbers were produced by running the code on the data.")
+P("Author contributions (CRediT). [To be completed by the authors before submission, with one line per author using the CRediT roles, for example conceptualisation, methodology, software, formal analysis, visualisation, writing – original draft, writing – review and editing.]")
+P("Conflict of interest. The authors declare no competing interests.")
+P("Funding. This research received no external funding.")
+P("Use of AI tools. An AI assistant (Claude, Anthropic) was used to help write and debug the analysis code, to search for and summarise literature and to draft and edit text. The authors take responsibility for the accuracy of the analysis, the reported results and the references; all reported numbers were produced by running the code on the data, and literature statements are limited to what could be read in abstracts, publisher pages and the preprints cited.")
 
 H("References")
 refs = [
+    "Allahverdi, A., & Akbarzadeh, S. (2026). Application of machine learning in optimizing industrial assembly lines: A chronologically validated study of predictive quality control. Research Square [Preprint, not peer reviewed], posted 26 October 2026. https://doi.org/10.21203/rs.3.rs-11317815/v1",
     "Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. Information Sciences, 191, 192–213. https://doi.org/10.1016/j.ins.2011.12.028",
     "Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324",
     "Cerqueira, V., Torgo, L., & Mozetič, I. (2020). Evaluating time series forecasting models: An empirical study on performance estimation methods. Machine Learning, 109, 1997–2028. https://doi.org/10.1007/s10994-020-05910-7",
     "Chawla, N. V., Bowyer, K. W., Hall, L. O., & Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. Journal of Artificial Intelligence Research, 16, 321–357. https://doi.org/10.1613/jair.953",
     "Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (pp. 785–794). https://doi.org/10.1145/2939672.2939785",
     "Davis, J., & Goadrich, M. (2006). The relationship between precision-recall and ROC curves. In Proceedings of the 23rd International Conference on Machine Learning (pp. 233–240).",
+    "Farrag, A., Ghali, M.-K., & Jin, Y. (2024). Rare class prediction model for smart industry in semiconductor manufacturing. arXiv:2406.04533 [Preprint].",
     "Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M., & Bouchachia, A. (2014). A survey on concept drift adaptation. ACM Computing Surveys, 46(4), Article 44. https://doi.org/10.1145/2523813",
+    "Nguyen Duy, D., Gabauer, D., & Nikzad-Langerodi, R. (2022). Towards federated multivariate statistical process control (FedMSPC). arXiv:2211.01645 [Preprint].",
     "He, Q. P., & Wang, J. (2007). Fault detection using the k-nearest neighbor rule for semiconductor manufacturing processes. IEEE Transactions on Semiconductor Manufacturing, 20(4), 345–354.",
     "Hinder, F., Vaquet, V., & Hammer, B. (2024). One or two things we know about concept drift – a survey on monitoring in evolving environments. Part B: Locating and explaining concept drift. Frontiers in Artificial Intelligence. https://doi.org/10.3389/frai.2024.1330258",
     "Jourdan, N., Sen, S., Husom, E. J., Garcia-Ceja, E., Biegel, T., & Metternich, J. (2021). On the reliability of machine learning applications in manufacturing environments. arXiv:2112.06986 [Preprint].",
-    "Kang, Z., Catal, C., & Tekinerdogan, B. (2020). Machine learning applications in production lines: A systematic literature review. Computers & Industrial Engineering. https://doi.org/10.1016/j.cie.2020.106773",
+    "Kang, Z., Catal, C., & Tekinerdogan, B. (2020). Machine learning applications in production lines: A systematic literature review. Computers & Industrial Engineering, 149, Article 106773. https://doi.org/10.1016/j.cie.2020.106773",
     "Kapoor, S., & Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. Patterns, 4(9), Article 100804. https://doi.org/10.1016/j.patter.2023.100804",
     "Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. ACM Transactions on Knowledge Discovery from Data, 6(4), Article 15. https://doi.org/10.1145/2382577.2382579",
     "Kerdprasop, K., & Kerdprasop, N. (2011). Feature selection and boosting techniques to improve fault detection accuracy in the semiconductor manufacturing process. Proceedings of the International MultiConference of Engineers and Computer Scientists (IMECS 2011), 398–403.",
@@ -286,17 +310,62 @@ refs = [
     "McCann, M., & Johnston, A. (2008). SECOM [Data set]. UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/179/secom",
     "Nuhu, A. A., Zeeshan, Q., Safaei, B., & Shahzad, M. A. (2023). Machine learning-based techniques for fault diagnosis in the semiconductor manufacturing process: A comparative study. The Journal of Supercomputing.",
     "Park, H.-J., Koo, Y.-S., Yang, H.-Y., Han, Y.-S., & Nam, C.-S. (2024). Study on data preprocessing for machine learning based on semiconductor manufacturing processes. Sensors, 24(17), 5461. https://doi.org/10.3390/s24175461",
-    "Roberts, D. R., et al. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8), 913–929. https://doi.org/10.1111/ecog.02881",
+    "Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., & Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8), 913–929. https://doi.org/10.1111/ecog.02881",
     "Saito, T., & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. PLoS ONE, 10(3), Article e0118432. https://doi.org/10.1371/journal.pone.0118432",
     "Salem, M., Taheri, S., & Yuan, J. S. (2018). An experimental evaluation of fault diagnosis from imbalanced and incomplete data for smart semiconductor manufacturing. Big Data and Cognitive Computing, 2(4), 30. https://doi.org/10.3390/bdcc2040030",
     "Tercan, H., & Meisen, T. (2022). Machine learning and deep learning based predictive quality in manufacturing: A systematic review. Journal of Intelligent Manufacturing, 33(7), 1879–1905.",
     "Varma, S., & Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. BMC Bioinformatics, 7, Article 91. https://doi.org/10.1186/1471-2105-7-91",
     "Vergara, A., Vembu, S., Ayhan, T., Ryan, M. A., Homer, M. L., & Huerta, R. (2012). Chemical gas sensor drift compensation using classifier ensembles. Sensors and Actuators B: Chemical, 166–167, 320–329. https://doi.org/10.1016/j.snb.2012.01.074",
-    "Zheng, H., Gao, X., Yang, X., Jing, G., Yang, M., & Liu, Y. (2025). A multi-objective feature selection and self-paced ensemble framework for semiconductor defect detection. Advances in Production Engineering & Management, 20(4), 458–474.",
+    "Zheng, H., Gao, X., Yang, X., Jing, G., Yang, M., & Liu, Y. (2025). A multi-objective feature selection and self-paced ensemble framework for semiconductor defect detection. Advances in Production Engineering & Management, 20(4), 458–474. https://doi.org/10.14743/apem2025.4.552",
 ]
+refs.sort(key=lambda r: r.lower())
 for r in refs:
     p = P(r); p.paragraph_format.left_indent = Inches(0.5); p.paragraph_format.first_line_indent = Inches(-0.5)
 
-restyle(d, 11.5, 1.15)
+restyle(d, 11, 1.15)
+
+# ---- journal-style layout (black text; justified body, ruled abstract, running header)
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Pt, Inches
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+
+
+def rule(par, edges=("top", "bottom")):
+    ppr = par._p.get_or_add_pPr(); bd = OxmlElement("w:pBdr")
+    for e in edges:
+        x = OxmlElement(f"w:{e}"); x.set(qn("w:val"), "single"); x.set(qn("w:sz"), "6"); x.set(qn("w:space"), "4"); x.set(qn("w:color"), "000000"); bd.append(x)
+    ppr.append(bd)
+
+
+refs_started = False
+for par in d.paragraphs:
+    st = par.style.name; txt = par.text
+    if st.startswith("Heading") and txt.strip() == "References": refs_started = True
+    if st == "Normal" and par.alignment is None and not refs_started and len(txt) > 120 and not txt.startswith(("Table ", "Figure ")):
+        par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if st == "Title":
+        for r in par.runs: r.font.size = Pt(17)
+        par.paragraph_format.space_after = Pt(8)
+for par in (ABS,):
+    par.paragraph_format.left_indent = par.paragraph_format.right_indent = Inches(0.35); par.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    for r in par.runs: r.font.size = Pt(10)
+    rule(par, ("bottom",))
+for par in d.paragraphs:  # abstract heading, highlights and keywords styling
+    if par.style.name.startswith("Heading") and par.text.strip() == "Abstract":
+        rule(par, ("top",)); par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for par in (HL, KW):
+    par.paragraph_format.left_indent = Inches(0.35)
+    for r in par.runs: r.bold = (par is HL)
+    if par is KW:
+        for r in par.runs: r.italic = True
+for sec in d.sections:
+    h = sec.header.paragraphs[0]; h.text = "Random validation overstates defect-prediction performance on SECOM"; h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for r in h.runs: r.font.size = Pt(9); r.italic = True; r.font.name = "Times New Roman"; r.font.color.rgb = None
+    rule(h, ("bottom",))
+from docx.shared import RGBColor
+for sec in d.sections:
+    for r in sec.header.paragraphs[0].runs: r.font.color.rgb = RGBColor(0, 0, 0)
+
 d.save(R + "Paper_final.docx")
 print("saved; tables", tab_n[0], "figures", fig_n[0])

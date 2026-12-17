@@ -85,3 +85,10 @@ Durum: **Özet** = sadece özet/yayıncı sayfası görüldü (AI ile tarandı).
 - [ ] Report 3 (4 Aralık): sabit seed ile `python run_all.py`, sonuçları dondurup yorumlayın
 - [ ] Not: H2b ve kronolojik maliyet sonuçları hipotezleri desteklemiyor; rapora olduğu gibi yazılacak
 - [ ] İsteğe bağlı: ikinci veri seti ile doğrulama
+
+## 2026-12-18 — Final paper (Report 4): grey-literature search, new checks, third author
+- Third author added: Sueda Yurdakonar. Paper reformatted (running header, ruled abstract, justified text, colour study-design diagram `fig_design.png`; text stays black).
+- **Grey-literature search** (arXiv, Research Square, web). Found a closely related preprint: Allahverdi & Akbarzadeh (2026), Research Square, posted 26 Oct 2026, DOI 10.21203/rs.3.rs-11317815/v1 (read in full from the PDF). Same direction on SECOM (RF ROC-AUC 0.768 random CV vs 0.514–0.599 rolling-origin; screening rule 23/26 at 68.6% flagged). It asserts but does not test the mechanism and has no paired design, controls, SPC baselines or random-flagging comparison. **The novelty claim in the paper was rewritten accordingly** (observation not new; contribution = paired design, mechanism tests, controls, decision-level checks).
+- Also found: Farrag et al. 2024 (arXiv 2406.04533, SECOM, 70/30 + 5-fold CV, AUC 0.95, no time-ordered evaluation described) and Nguyen Duy et al. 2022 (arXiv 2211.01645, federated MSPC on SECOM). A web post summarising the preprint without citing it was excluded as unsourced.
+- New analyses (`src/extra_checks.py`): purged blocked CV (gap 0/30/100 runs; gap 100 -> lift ≈ 1 for all models and the run-index predictor) → `purged_blocked_cv.csv`; screening operating point with hypergeometric test (our RF: 67% flagged, 19/26 caught, enrichment 1.09, p=0.34) → `screening_operating_point.csv`.
+- References completed: Roberts et al. full author list, Zheng DOI 10.14743/apem2025.4.552, Kang volume 149. Still unverified from publisher pages: Nuhu et al. 2023, Park et al. 2024.

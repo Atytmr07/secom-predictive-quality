@@ -1,0 +1,4 @@
+model,threshold,flagged,flagged_share,failures,caught,recall,precision,enrichment,expected_hits_random,p_hypergeom
+LogReg (class_weight),0.534,28,0.059,26,0,0.0,0.0,0.0,1.5,1.0
+RandomForest,0.0595,317,0.673,26,19,0.731,0.06,1.09,17.5,0.341
+XGBoost,0.0309,64,0.136,26,2,0.077,0.031,0.57,3.5,0.893

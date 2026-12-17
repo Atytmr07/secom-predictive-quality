@@ -1,0 +1,13 @@
+model,protocol,n_test,failures,base_rate,prauc,lift,lift_lo,lift_hi,roc
+LogReg (class_weight),"Blocked 5-fold, gap 0",1567,104,0.066,0.09,1.363,1.124,1.884,0.575
+RandomForest,"Blocked 5-fold, gap 0",1567,104,0.066,0.106,1.602,1.158,2.114,0.607
+XGBoost,"Blocked 5-fold, gap 0",1567,104,0.066,0.102,1.533,1.194,2.0,0.622
+Run index only (kNN),"Blocked 5-fold, gap 0",1567,104,0.066,0.103,1.546,1.189,1.969,0.617
+LogReg (class_weight),"Blocked 5-fold, gap 30",1567,104,0.066,0.105,1.587,1.224,2.286,0.607
+RandomForest,"Blocked 5-fold, gap 30",1567,104,0.066,0.113,1.71,1.256,2.535,0.604
+XGBoost,"Blocked 5-fold, gap 30",1567,104,0.066,0.103,1.55,1.11,2.259,0.598
+Run index only (kNN),"Blocked 5-fold, gap 30",1567,104,0.066,0.102,1.538,1.228,1.869,0.638
+LogReg (class_weight),"Blocked 5-fold, gap 100",1567,104,0.066,0.075,1.132,0.955,1.691,0.526
+RandomForest,"Blocked 5-fold, gap 100",1567,104,0.066,0.062,0.933,0.83,1.159,0.473
+XGBoost,"Blocked 5-fold, gap 100",1567,104,0.066,0.063,0.951,0.832,1.163,0.494
+Run index only (kNN),"Blocked 5-fold, gap 100",1567,104,0.066,0.062,0.935,0.873,1.052,0.421
