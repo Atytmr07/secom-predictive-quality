@@ -1,0 +1,26 @@
+\begin{table}[tbp]
+\centering
+\scriptsize
+\caption{ROC-AUC under random and forward validation, with 95\% moving-block bootstrap intervals. Groups separated by a rule contain the same evaluated runs.}\label{tab:protocols}
+\begin{tabular}{@{}lrrllll@{}}
+\toprule
+Protocol and evaluated runs & Runs & Fail. & Logistic regression & Random forest & XGBoost & Time only \\
+\midrule
+Random 5-fold, all runs & 1,567 & 104 & 0.64 [0.58, 0.69] & 0.72 [0.67, 0.76] & 0.70 [0.65, 0.74] & 0.66 [0.56, 0.71] \\
+Blocked 5-fold, all runs & 1,567 & 104 & 0.55 [0.48, 0.60] & 0.61 [0.54, 0.67] & 0.61 [0.54, 0.67] & -- \\
+\midrule
+Random 5-fold, last 30\% & 471 & 26 & 0.68 [0.57, 0.77] & 0.68 [0.56, 0.76] & 0.69 [0.58, 0.77] & 0.62 [0.43, 0.70] \\
+Chronological, last 30\% & 471 & 26 & 0.58 [0.49, 0.66] & 0.51 [0.40, 0.62] & 0.53 [0.43, 0.60] & -- \\
+\midrule
+Random 5-fold, last 60\% & 941 & 39 & 0.65 [0.55, 0.73] & 0.71 [0.60, 0.78] & 0.71 [0.61, 0.78] & 0.62 [0.49, 0.72] \\
+Three windows, last 60\% & 941 & 39 & 0.56 [0.45, 0.66] & 0.55 [0.42, 0.67] & 0.57 [0.47, 0.67] & -- \\
+\midrule
+Random 5-fold, runs 501--1,567 & 1,067 & 45 & 0.64 [0.56, 0.73] & 0.70 [0.62, 0.78] & 0.70 [0.62, 0.77] & 0.60 [0.48, 0.69] \\
+Walk-forward, every 150 runs & 1,067 & 45 & 0.53 [0.43, 0.61] & 0.53 [0.42, 0.64] & 0.53 [0.44, 0.64] & -- \\
+Walk-forward, every 50 runs & 1,067 & 45 & 0.56 [0.45, 0.66] & 0.50 [0.41, 0.60] & 0.58 [0.47, 0.67] & -- \\
+Walk-forward, every 25 runs & 1,067 & 45 & 0.58 [0.46, 0.67] & 0.54 [0.43, 0.65] & 0.58 [0.46, 0.70] & -- \\
+Walk-forward, every 10 runs & 1,067 & 45 & 0.55 [0.45, 0.64] & 0.55 [0.44, 0.67] & 0.61 [0.49, 0.71] & 0.57 [0.46, 0.66] \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize Random 5-fold: mean over 20 random partitions. Time only: $k$-nearest neighbours on the run index under random validation; for the last row, the failure rate of the preceding 50 runs, which assumes that labels are available immediately.\end{minipage}
+\end{table}

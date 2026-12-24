@@ -92,3 +92,9 @@ Durum: **Özet** = sadece özet/yayıncı sayfası görüldü (AI ile tarandı).
 - Also found: Farrag et al. 2024 (arXiv 2406.04533, SECOM, 70/30 + 5-fold CV, AUC 0.95, no time-ordered evaluation described) and Nguyen Duy et al. 2022 (arXiv 2211.01645, federated MSPC on SECOM). A web post summarising the preprint without citing it was excluded as unsourced.
 - New analyses (`src/extra_checks.py`): purged blocked CV (gap 0/30/100 runs; gap 100 -> lift ≈ 1 for all models and the run-index predictor) → `purged_blocked_cv.csv`; screening operating point with hypergeometric test (our RF: 67% flagged, 19/26 caught, enrichment 1.09, p=0.34) → `screening_operating_point.csv`.
 - References completed: Roberts et al. full author list, Zheng DOI 10.14743/apem2025.4.552, Kang volume 149. Still unverified from publisher pages: Nuhu et al. 2023, Park et al. 2024.
+
+## 2026-12-25 — Paper revised after an internal referee-style review
+- New pipeline (`core.py`, `exp.py`, `analyse.py`, `build_paper.py`); all SECOM numbers in the paper recomputed with 20 random partitions and without the two small leaks (missing-value filter, XGBoost class weight). Details: `PRESUBMISSION_REVIEW.md`.
+- **Corrections to earlier entries:** 100 runs span a median of 4.3 days, not one to two weeks. The single-partition gap for random forest (PR-AUC 0.137) is 0.082 over 20 partitions. "Gap 100 removes all skill" was partly a pooling artefact.
+- **Correction on prior work:** the Allahverdi & Akbarzadeh preprint has been published (J. Eng. Appl. Sci. 73:507). A secondary summary says the published version compares its rule with random flagging, so the remark above that it does not is no longer valid. The article itself has not been read in full.
+- The paper is now maintained in LaTeX only; the Word version is superseded. Reports 1-3 keep their original single-partition numbers.

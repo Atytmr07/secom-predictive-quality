@@ -1,650 +1,239 @@
 % !TEX program = xelatex
 \documentclass[11pt,a4paper]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath}
 \usepackage{fontspec}
 \usepackage{unicode-math}
 \setmainfont{TeX Gyre Termes}
 \setmathfont{TeX Gyre Termes Math}
-\usepackage{microtype}\emergencystretch=3em
-\usepackage{setspace}\setstretch{1.08}
-\usepackage{booktabs,array,graphicx,enumitem,caption,fancyhdr,titlesec}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx,graphicx,enumitem,caption,titlesec,float,placeins}
+\usepackage[authoryear,round]{natbib}
 \usepackage[hidelinks]{hyperref}
-\usepackage{url}\urlstyle{same}
-\captionsetup{font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false}
-\setlength{\parindent}{1.2em}\setlength{\parskip}{0pt}
-\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{1.4em}{0.5em}\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
-\pagestyle{fancy}\fancyhf{}\fancyhead[C]{\small\itshape Random validation overstates defect-prediction performance on SECOM}\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\abstractname}{Abstract}
-\makeatletter\renewenvironment{abstract}{\par\vspace{0.5em}\hrule\vspace{0.6em}\begin{center}\bfseries\abstractname\end{center}\small\begin{quote}\setlength{\parindent}{0pt}}{\end{quote}\vspace{0.2em}\hrule\vspace{1em}}\makeatother
-\renewcommand{\and}{\hspace{1.5em}}
+\urlstyle{same}
+\emergencystretch=2em
+\setlength{\parindent}{1.2em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
+\hypersetup{pdftitle={How Much Apparent Skill Survives Forward Validation? Defect Prediction on the SECOM Semiconductor Benchmark},pdfauthor={Atay Tümer, Nurbanu Sarı, Sueda Yurdakonar}}
+\input{numbers}
+
+\title{\bfseries How Much Apparent Skill Survives Forward Validation?\\Defect Prediction on the SECOM Semiconductor Benchmark}
+\author{Atay Tümer \and Nurbanu Sarı \and Sueda Yurdakonar}
+\date{}
+
 \begin{document}
-\thispagestyle{fancy}
-\begin{center}
-{\LARGE\bfseries Random Validation Overstates Defect-Prediction Performance on the SECOM Benchmark: A Paired, Time-Aware Evaluation with Mechanism Tests and Control Experiments\par}
-\vspace{1em}
-{\large Atay Tümer \and Nurbanu Sarı \and Sueda Yurdakonar\par}
-\vspace{0.4em}
-{\itshape Independent Study and Industrial Applications $\cdot$ Final paper (Report 4) $\cdot$ December 2026\par}
-\end{center}
-\vspace{0.5em}
+\maketitle
+
 \begin{abstract}
-Studies on the public SECOM semiconductor dataset usually report results from random cross-validation, although production data are ordered in time, and one recent preprint has already reported a drop under chronological evaluation. This study independently quantifies how much the validation protocol inflates the apparent skill of defect-prediction models, identifies the mechanism, and checks the consequences for monitoring and cost decisions. Logistic regression, random forest and XGBoost were evaluated on 1,567 production runs (104 failures) under random, blocked, chronological and walk-forward validation, with a paired design that scores all protocols on the same runs and a moving-block bootstrap for inference. On the same 471 runs, random forest reached a PR-AUC of 0.190 under random cross-validation and 0.053 under chronological validation, a paired difference of 0.137 (95\% CI 0.054 to 0.278); the chronological result could not be distinguished from chance. A predictor that sees only the run order reached a lift of 1.88 under random cross-validation, comparable to sensor-based logistic regression (1.81), and early and late runs were separable from the sensors with an ROC-AUC of 0.99. Blocked cross-validation with a gap of 100 runs between training and test blocks removed the skill of every model and of the run-order predictor, which points to temporal proximity as the mechanism. Nested tuning, five monitoring baselines and removal of drifting sensors did not restore performance. A cost saving of about 35\% seen in cross-validation disappeared when the threshold was fixed on earlier runs, and a recall-oriented screening rule did not catch significantly more failures than random flagging of the same size. Control experiments with shuffled run order and with a strongly drifting gas-sensor dataset support a temporal explanation. Only 26 failures fall in the chronological test set, so intervals are wide.
+\noindent Defect-prediction models for manufacturing are usually assessed with random cross-validation, although they are used on units produced after the training data. We measure how much apparent skill is lost under forward validation on the public SECOM semiconductor dataset (1,567 production runs, 104 failures) and examine where the lost skill comes from. Logistic regression, random forest and XGBoost are scored on identical runs under random and forward protocols, with 20 random partitions and block-bootstrap intervals. On the last 30\% of runs, the ROC-AUC of random forest is \RFRandLastAuc{} under random cross-validation and \RFChrAuc{} under a chronological split, a paired difference of \RFGapChrAuc{} (95\% interval \RFGapChrAucCI{}). Differences of similar size appear for XGBoost and in walk-forward evaluation. The loss has two sources. First, failures cluster in time: with labels permuted within blocks of 50 runs, which preserves only the local failure rate, random cross-validation still reproduces \XGBShare{}--\LRShare{}\% of the ROC-AUC in excess of 0.5, and a predictor that sees only the run index reaches \TimeRandAuc{}. Second, the remaining sensor--failure association holds within a period but transfers poorly to later ones. Shuffling the run order removes the gap, so smaller training sets do not explain it. Restricting models to stable sensors does not restore performance, frequent retraining recovers at most a small part of it, and cost savings estimated with random validation largely vanish. The test periods contain only 26 to 45 failures, so weak forward skill cannot be excluded. We recommend reporting forward validation, a time-only baseline and a within-block permutation test for time-ordered production data.
+
+\medskip\noindent\textbf{Keywords:} predictive quality; semiconductor manufacturing; cross-validation; temporal dependence; dataset shift; statistical process control
 \end{abstract}
-\vspace{-0.5em}\noindent\textbf{Highlights}
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item Random cross-validation overstated lift on SECOM; on identical runs the paired PR-AUC gap for random forest was 0.137 (95\% CI 0.054 to 0.278).
-\item A predictor that sees only the run order reaches lift 1.88 under random cross-validation, matching logistic regression on 590 sensors.
-\item Early and late runs are separable from sensors alone (ROC-AUC 0.99); removing 'drifting' sensors does not help.
-\item Nested tuning and five SPC/anomaly baselines do not recover out-of-time skill; the cross-validated cost saving disappears.
-\item A shuffled-order negative control, a gas-drift positive control and a purged blocked validation support the temporal explanation.
-\item A recall-oriented screening rule fixed on earlier runs does not catch significantly more failures than random flagging.
-\end{itemize}
-\noindent\textit{Keywords:} predictive quality; validation protocol; temporal leakage; concept drift; statistical process control; semiconductor manufacturing\bigskip
+
 \section{Introduction}
-Quality is often confirmed only at the end of a production line, in a final electrical or functional test. By then, material, machine time and labour have been spent on units that may be scrapped. Predictive quality uses process data (sensor readings, machine settings, material properties) to estimate the quality of a unit before, or without, that final test (Tercan \& Meisen, 2022). Semiconductor manufacturing is a typical application: the process has many steps, equipment records hundreds of variables per unit, and defective units are rare.
+Final inspection reveals a defective unit only after material, machine time and labour have been spent on it. Predictive quality aims to estimate the outcome earlier, from process data that are recorded anyway \citep{tercan2022}. Semiconductor manufacturing is a natural application: hundreds of sensor signals are stored for every unit, and failures are rare and expensive.
 
-The public SECOM dataset (McCann \& Johnston, 2008) has become a common benchmark for this task. It contains 1,567 production runs described by 590 anonymised sensor values and a pass/fail label, with about 6.6\% failures. Because the data are small, imbalanced, partly missing and high-dimensional, much of the SECOM literature concentrates on data preparation: imputation, feature selection and resampling (Kerdprasop \& Kerdprasop, 2011; Salem et al., 2018; Park et al., 2024; Zheng et al., 2025; Nuhu et al., 2023).
+Whether such a model is useful depends on its performance on units that have not been produced yet. Most studies nevertheless estimate performance with random cross-validation, which places units from the same days in the training and the test folds. If the process, the product mix or the failure rate changes over time, this estimate answers a different question from the one that matters to a plant. It describes how well a missing label can be filled in within a period for which other labels are already known. It does not describe how well the next unit can be predicted. The difference between these two quantities is what we call optimism.
 
-A defect-prediction model is only useful if it works on units that have not yet been produced. Production data, however, are ordered in time, and the process changes as equipment ages, materials vary and operating conditions shift. Random cross-validation ignores this order. When runs from the same period appear in both the training and the test folds, the model can be rewarded for recognising a period instead of predicting a future. The methodological literature on time-structured data has long warned about this (Bergmeir \& Benítez, 2012; Roberts et al., 2017; Cerqueira et al., 2020), and leakage in general is a recognised cause of over-optimistic results in machine-learning-based research (Kaufman et al., 2012; Kapoor \& Narayanan, 2023). It is less clear how large the effect is on a widely used manufacturing benchmark, which mechanism produces it, and whether it changes decisions that matter to an Industrial Engineer, such as which units to inspect.
+That random validation can be optimistic for time-ordered data is well known \citep{bergmeir2012,roberts2017,cerqueira2020}, and \citet{allahverdi2026} recently reported a gap between random and chronological scores on the SECOM benchmark \citep{mccann2008}. Two questions remain open. The first is how large the optimism is when both protocols are scored on the same units and the uncertainty accounts for repeated partitions and temporal dependence. The second is why it occurs. A model may exploit the fact that failures come in clusters, so that recognising the period of a unit is enough to guess its risk. Alternatively, it may learn a relation between sensors and failures that holds only for a limited time. The two explanations have different practical consequences: the first is an artefact of the evaluation, whereas the second describes knowledge that ages.
 
-\subsection{Research gap}
-Most of the peer-reviewed SECOM studies we reviewed (Section 2.2) concentrate on data preparation and prediction scores, and none of their abstracts describes a time-ordered evaluation, although the dataset carries timestamps. A search of non-peer-reviewed sources (Section 2.6) found one closely related preprint (Allahverdi \& Akbarzadeh, 2026) that already compares random cross-validation with chronological and rolling-origin evaluation on SECOM and reports a large drop in ROC-AUC. The basic observation that random validation is optimistic on SECOM is therefore not new, and we present our results as an independent, more detailed test of it. Four points remain insufficiently examined: (i) the size of the protocol effect has not been measured on the same test runs with uncertainty that respects temporal dependence, so that differences in test sets and defect rates cannot be mistaken for a protocol effect; (ii) the mechanism is asserted (temporal leakage, non-stationarity) but not tested, for example by asking whether a predictor that sees only the run order already looks skilful under random validation, or whether early and late runs can be told apart from the sensors; (iii) the explanation by sensor drift, the effect of removing drifting sensors, and control experiments with known answers are missing, as is a comparison with classical multivariate statistical process control (SPC), the standard industrial monitoring tool; and (iv) decision-level claims, such as savings from a screening rule, are not tested against the benchmark of flagging runs at random or of the two trivial strategies. These statements describe the sources we found; a wider full-text search is required before claiming that the points have never been studied.
+This paper addresses four research questions.
+\begin{description}[leftmargin=2.6em,labelwidth=2.2em,itemsep=1pt,topsep=3pt]
+\item[RQ1] How large is the optimism of random cross-validation when it is compared with forward validation on identical runs?
+\item[RQ2] How much of the apparent skill reflects only the local failure rate, and how much reflects a sensor--failure relation that fails to transfer?
+\item[RQ3] Do stable sensors, more frequent retraining or classical process-monitoring methods provide skill on later runs?
+\item[RQ4] Do inspection-cost savings estimated with random validation persist in forward use?
+\end{description}
 
-\subsection{Objective, research questions and contributions}
-The objective is to quantify how strongly the validation protocol inflates the apparent performance of defect-prediction models on SECOM, to identify the mechanism, to test whether sensor drift explains the loss on later runs, and to compare the models with classical multivariate SPC and anomaly detectors on statistical and cost-based criteria. The study asks five research questions (RQ1--RQ5).
+The contribution is empirical and methodological. We provide (i) a paired estimate of optimism on SECOM; (ii) a decomposition of apparent skill based on a within-block label permutation, a time-only predictor and a sweep over block lengths, all of which can be applied to other time-ordered datasets; and (iii) tests of three common remedies and of the economic consequences. We propose no new prediction algorithm.
 
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item RQ1: By how much does random validation overstate performance compared with time-aware validation when both are evaluated on the same runs?
-\item RQ2: Which mechanism produces the difference, and is it specific to the evaluation approach or to the data?
-\item RQ3: How much do sensor distributions change over time, and does removing drifting sensors restore performance on later runs?
-\item RQ4: How do PCA-based Hotelling $T^{2}$, residual-based, distance-based and isolation-based monitoring methods compare with the machine-learning models on later runs?
-\item RQ5: Do cost-based conclusions drawn from cross-validation survive when the decision threshold is fixed on earlier runs only?
-\end{itemize}
-The study proposes no new algorithm. Its contributions are empirical and methodological: (i) a paired, same-runs comparison of validation protocols with a moving-block bootstrap, replicated over three consecutive test windows; (ii) a mechanism test in which a predictor that sees only the run index reaches the performance of sensor-based logistic regression under random cross-validation, together with an adversarial-validation measure of how well early and late runs can be told apart from sensors alone; (iii) nested hyperparameter tuning, a leakage-free drift experiment and five monitoring baselines; (iv) control experiments, an order-permuted negative control and a strongly drifting positive control, that show the protocol gap is not an artefact of the pipeline; and (v) a cost analysis and a screening-rule check in which the threshold is fixed on earlier data and the flagged set is compared with random flagging; and (vi) a blocked cross-validation with a gap between training and test blocks, which tests the temporal-proximity explanation directly. All code and result tables are public.
-
-\section{Related Work}
-The literature was searched through Google Scholar and publisher databases with the keywords ``predictive quality'', ``SECOM'', ``semiconductor fault detection'', ``class imbalance'', ``concept drift'', ``multivariate SPC'', ``cross-validation time series'' and ``data leakage''. Peer-reviewed publications were preferred, and a separate search of grey literature (preprints and other non-peer-reviewed sources) is reported in Section 2.6. Bibliographic details were checked against publisher, repository or index pages, but most entries were not read in full text (see Limitations). The review is organised in six themes.
-
-\subsection{Predictive quality in manufacturing}
-Two systematic reviews describe the field. Tercan and Meisen (2022) reviewed predictive-quality studies from 2012 to 2021, grouped by manufacturing process, data and model, and concluded that an overall view of methods and open obstacles is missing. Kang et al. (2020) screened 271 papers on machine learning in production lines and analysed 39 primary studies. Both describe a broad and fragmented field with varied data, targets and metrics, which makes results hard to compare and motivates work on a shared public benchmark.
+\section{Related work}
+\subsection{Validation on dependent data}
+Standard cross-validation assumes that units are exchangeable. \citet{bergmeir2012} compared cross-validation schemes for time-series predictors and recommended blocked variants when dependence is present. \citet{roberts2017} showed for temporal, spatial and hierarchical data that random folds underestimate prediction error when the aim is to predict new conditions, and \citet{cerqueira2020} found that out-of-sample evaluation in time order is preferable for non-stationary series. Optimism of this kind is one form of leakage, that is, the use of information that would not be available at prediction time \citep{kaufman2012}. \citet{kapoor2023} documented its consequences in many scientific fields. Tuning on the folds used for reporting adds another source of optimism \citep{varma2006}, and pooling scores from different folds can distort ROC-AUC \citep{forman2010}.
 
 \subsection{Studies on the SECOM benchmark}
-Most SECOM studies address the three data problems of missing values, many noisy features and rare failures. Kerdprasop and Kerdprasop (2011) combined feature selection with boosting for the pass/fail imbalance. Salem et al. (2018) compared 288 combinations of pruning, imputation, feature selection and classifiers and proposed a nearest-neighbour imputation. Park et al. (2024) examined preprocessing choices with several models, Zheng et al. (2025) combined multi-objective feature selection with a self-paced ensemble, and Nuhu et al. (2023) compared synthetic-data generation, imputation and feature selection with ten models, reporting accuracies between 99.5\% and 100\%. Reported results vary widely, from near-perfect accuracy to moderate AUROC. Accuracy near 100\% on a dataset where about 93\% of runs pass deserves caution, because accuracy is weak under strong imbalance (Saito \& Rehmsmeier, 2015) and because results depend on whether resampling and feature selection were applied inside the training folds. We could not verify the evaluation design of these studies from their abstracts and therefore do not compare our numbers with theirs.
+Reviews describe predictive quality as a fragmented field with heterogeneous data and metrics \citep{kang2020,tercan2022}, which makes public benchmarks valuable. Work on SECOM has concentrated on missing values, feature selection and class imbalance. Table~\ref{tab:audit} summarises how the studies whose full text we could read evaluated their models. Apart from the preprint discussed in the next subsection, none of them reports an evaluation in time order. Two further observations show why published scores cannot be compared directly. \citet{zheng2025} treat passed units as the positive class. The area under the precision--recall curve of an uninformative model is then $1{,}463/1{,}567=0.934$, and their value of 0.932 for the full feature set equals this chance level. \citet{farrag2024} remove correlated features before the data are split. \citet{nuhu2023}, whose full text was not available to us, report accuracies above 99\% in their abstract. On data with 93\% passed units, accuracy says little about the detection of failures.
 
-\subsection{Validation of models on time-structured data}
-Standard cross-validation assumes exchangeable observations. Bergmeir and Benítez (2012) compared cross-validation, blocked cross-validation and last-block evaluation for time-series predictors and found cross-validation variants workable for stationary series, recommending blocked schemes where dependence exists. Roberts et al. (2017) show for temporally, spatially and hierarchically structured data that random cross-validation tends to underestimate prediction error and that block cross-validation is nearly always more appropriate when predicting to new conditions. Cerqueira et al. (2020) report that the suitability of cross-validation depends on whether the series is stationary, and that out-of-sample methods perform better for non-stationary series. Leakage, in the broader sense of information about the target that should not be available at prediction time, is formalised by Kaufman et al. (2012), and Kapoor and Narayanan (2023) document its prevalence across disciplines. Selecting hyperparameters on the same folds that are used for reporting adds a further optimistic bias, which nested cross-validation reduces (Varma \& Simon, 2006). For imbalanced classification, the precision--recall view is more informative than ROC (Davis \& Goadrich, 2006; Saito \& Rehmsmeier, 2015). The present study applies these methodological lessons to a manufacturing benchmark and quantifies their consequences, including for a cost-based decision.
-
-\subsection{Statistical process control and machine learning}
-Multivariate SPC is the classical way to monitor many correlated variables. Kourti and MacGregor (1995) describe how the Hotelling $T^{2}$ statistic and projection methods such as PCA and PLS extend the univariate control chart: they learn normal behaviour from in-control data and signal when a new observation departs from it. For semiconductor processes, He and Wang (2007) proposed a k-nearest-neighbour rule that also needs only normal-operation data. In the SECOM studies above, machine-learning classifiers are the main tools, and comparison with an SPC baseline is not reported in the summaries we reviewed.
-
-\subsection{Process drift and model reliability}
-Concept drift refers to changes over time in the data distribution or in the relation between inputs and target. Gama et al. (2014) survey strategies to detect and adapt to it, and Hinder et al. (2024) note that locating and explaining drift is less studied than detecting it. In an industrial example, Jourdan et al. (2021, preprint) trained several algorithms on the first ten months of a 36-month gas-sensor dataset and tested them on the remainder; all degraded strongly over time. We use the same public gas-sensor dataset as a positive control in Section 5.4.
-
-\subsection{Grey literature: preprints and other non-peer-reviewed sources}
-Grey literature, meaning material produced outside the traditional peer-reviewed channels such as preprints, theses and technical reports, matters for a topic like this one for two reasons. Negative or methodological findings are less likely to appear in journals, and benchmark datasets are often used in student and preprint work before they reach the journal literature. We therefore searched arXiv, Research Square and the open web for SECOM studies that used time-ordered evaluation, drift analysis or statistical process control. Records were included when they could be opened and the evaluation design could be read; they are labelled as preprints and were not peer reviewed. The search was limited and not systematic, and it found no thesis or technical report on this question.
-
-The closest source is a preprint by Allahverdi and Akbarzadeh (2026, Research Square, posted 26 October 2026), which compares five model families under 5$\times$5-fold random cross-validation on the first 70\% of runs, a rolling-origin evaluation over five production blocks and a chronological hold-out with a threshold chosen on a validation slice. It reports a random-forest ROC-AUC of 0.768 under random cross-validation, mean rolling-origin ROC-AUC values between 0.514 and 0.599, and a screening rule that flags 68.6\% of the last 30\% of runs and catches 23 of 26 failures. It attributes the gap to temporal leakage and non-stationarity but does not test these explanations, and it does not use a paired comparison on identical runs, interval estimates that respect temporal dependence, controls, monitoring baselines or a comparison of the screening rule with random flagging. The two studies reach the same direction independently: both find chronological ROC-AUC close to chance. We treat that agreement as support, and we build on it by testing the explanations and the decision claims (Sections 5.3, 5.4, 5.9 and 5.10).
-
-Other preprints use SECOM in ways that matter for evaluation. Farrag et al. (2024, arXiv) report an AUC of 0.95 with feature voting and resampling, using a 70/30 split together with stratified five-fold cross-validation; the text does not describe a time-ordered evaluation, and it does not make clear whether the 70/30 split is applied inside or outside the cross-validation. Nguyen Duy et al. (2022, arXiv) apply federated multivariate SPC to SECOM and a second benchmark, which shows that the dataset is also used for the monitoring tradition discussed in Section 2.4, but the sources we could read do not describe a chronological split. A web article that summarised the preprint above with numbers but without citing it directly was found; we did not use it as evidence because it names no study, authors or method, and its numbers can only be checked in the preprint.
-
-\subsection{Synthesis}
-The SECOM literature focuses on improving predictions through data preparation, whereas the evaluation-methodology and drift literatures show that random validation can mislead on time-structured data. The two lines have only recently been connected for this benchmark, in one preprint. Paired same-runs comparisons, mechanism tests, controls with known answers, SPC baselines and decision-level evaluation are still seldom combined. This study does so on one real dataset and checks the approach on two controls.
-
-\section{Methodology}
-\subsection{Study design and hypotheses}
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=1.00\textwidth]{figures/fig1.png}
-\caption{Study design. Blue: data, preparation and models; orange: evaluation design; green: mechanism tests, drift analysis, baselines and controls.}
-\end{figure}
-Figure 1 summarises the design.
-
-The study is a quantitative, retrospective, comparative experiment on public datasets. The primary dataset is SECOM; two control datasets validate the evaluation approach. The same preprocessing pipeline, the same models and the same data are evaluated under different validation protocols, so that differences can be attributed to the protocol. The hypotheses are: H1, for every model, performance on the same runs is higher under random validation than under chronological validation; H2, a predictor using only the run index is above chance under random validation but not under chronological validation, and early and late runs are separable from sensors; H3a, sensors flagged as drifting within the training period shift more later than stable sensors; H3b, models trained on stable sensors outperform models trained on the same number of drifting sensors on later runs; H4, no monitoring method is distinguishable from random guessing on later runs, so the machine-learning models are not significantly better; H5, a model-based threshold lowers total cost in cross-validation, but not when fixed on earlier runs; H6, the protocol gap vanishes when the run order is permuted and is large in a dataset with strong drift. A pilot run was made while preparing the first report, so the hypotheses were formulated with some knowledge of it; the reported results come from a fixed-seed re-run of the final code. The adversarial-validation test, the time-only baseline, the control experiments, the tuning experiment and the SPC variants were added after the pilot, and the purged blocked validation and the screening-rule check were added after the grey-literature search described in Section 2.6; all of these are exploratory.
-
-\subsection{Data preparation}
-Sensors with more than 50\% missing values (28) were removed before modelling; this rule does not use the label. All further steps are placed in a pipeline that is fitted on training data only, so that no information from test data can influence preprocessing: (1) median imputation of missing values; (2) removal of constant sensors (variance filter); (3) standardisation to zero mean and unit variance; (4) selection of the k sensors with the highest mutual information with the label. For the drift analysis, the 446 sensors that were non-constant and had at most 50\% missing values were used. Outliers were kept: in defect detection, extreme values may carry the signal.
-
-\subsection{Feature selection by mutual information}
-The mutual information between a sensor X and the label Y is I(X;Y) = $\sum$ p(x,y) log[p(x,y) / (p(x)p(y))], estimated for continuous X with a nearest-neighbour estimator (random seed fixed). Unlike the correlation coefficient, it also detects non-linear and non-monotone relations. The k highest-scoring sensors are kept (k = 40 by default; k is tuned in Section 3.5). Feature selection is part of the pipeline and is refitted in every training fold, because selecting sensors on all runs would use test labels and is a classic source of leakage (Kaufman et al., 2012).
-
-\subsection{Classification models}
-Three standard classifiers were used. Standard models were chosen on purpose: the question concerns the validation protocol and not model novelty, and they are the families most used in the reviewed literature.
-
-Logistic regression (LR). LR models the probability of failure as p(y=1|x) = 1 / (1 + exp($-$(w$\cdot$x + b))) and minimises a class-weighted, L2-regularised log-loss:
-
-\begin{equation*}L(\mathbf{w},b) = -\sum_i c_{y_i}\left[\,y_i\log p_i + (1-y_i)\log(1-p_i)\,\right] + \frac{1}{2C}\lVert\mathbf{w}\rVert^2,\end{equation*}
-where the weights $c_1$ and $c_0$ are inversely proportional to class frequency (``balanced'') and C controls regularisation (C = 0.05 by default, tuned in Section 3.5). LR is linear, transparent and a natural baseline. With 590 correlated sensors and 104 failures, strong regularisation is essential.
-
-Random forest (RF). RF (Breiman, 2001) averages many decision trees, each trained on a bootstrap sample of the runs and, at each split, a random subset of the features. Trees split on the Gini impurity reduction, and the forest prediction is the mean of the tree probabilities. Averaging reduces variance and makes the method robust to noisy, correlated features, which are typical for SECOM. We used 300 trees, balanced subsample class weights, a minimum leaf size of 3 and $\sqrt{k}$ candidate features per split by default; leaf size and the number of candidate features are tuned.
-
-XGBoost (XGB). XGBoost (Chen \& Guestrin, 2016) builds trees sequentially, each fitted to the gradient and curvature of the loss at the current ensemble, and minimises a regularised objective:
-
-\begin{equation*}\mathrm{Obj} = \sum_i \ell(y_i,\hat y_i) + \sum_t\left[\gamma T_t + \tfrac{\lambda}{2}\sum_j w_{tj}^2\right],\end{equation*}
-where $T_t$ is the number of leaves of tree t and $w_{tj}$ its leaf weights. Defaults were 300 trees, depth 3, learning rate 0.05, row subsampling 0.8, column subsampling 0.6 and a positive-class weight equal to the ratio of passes to failures; depth, learning rate, number of trees and the sampling rates are tuned. Boosting can fit complex interactions but is sensitive to noise when positives are few.
-
-Class imbalance. About 6.6\% of runs fail. We used class weighting for all models and, as a comparison for logistic regression, SMOTE (Chawla et al., 2002), which creates synthetic failures by interpolating between neighbouring failures. SMOTE is applied only inside the training folds; applying it before splitting would copy information from test runs into the training set.
-
-\subsection{Hyperparameter tuning}
-Hyperparameters are reported in two ways. The default configuration above is used for all main comparisons, to avoid tuning on 104 failures. To check that the conclusions do not depend on this choice, a nested procedure was added (Varma \& Simon, 2006): within each outer training set, ten random configurations are drawn from the search space (k in \{10, 20, 40, 80\} together with the model-specific parameters named above) and scored by the average precision of an inner validation. For the random protocol the inner validation is 3-fold stratified; for the chronological protocol it is forward-chaining (TimeSeriesSplit with three splits) inside the training period, so that tuning never sees later runs. The chosen configuration is refitted on the outer training set and evaluated on the outer test set.
-
-\subsection{Validation protocols and the paired design}
-Four protocols were applied to the same pipeline. (1) Random stratified 5-fold cross-validation. (2) Blocked 5-fold cross-validation: runs are split into five contiguous blocks without shuffling, and the other blocks, including later ones, form the training set. (3) A chronological split: the first 70\% of runs (1,096 runs, 78 failures) for training and the last 30\% (471 runs, 26 failures) for testing. (4) Walk-forward evaluation: training on the first 500 runs and predicting the next 150, then expanding the window and repeating until the end (1,067 runs, 45 failures evaluated). Predictions of all test folds are pooled before computing a metric. A fifth, purged variant of the blocked protocol removes from the training set all runs that lie within g runs (g = 30 or 100) of the test block on either side, which removes the neighbours of the test block; the time-only predictor of Section 3.9 is evaluated under the same splits.
-
-Because the protocols evaluate different runs with different defect rates, a comparison of their scores is confounded by the test set. The paired design removes this: out-of-fold predictions of the random and blocked protocols are restricted to the same runs that the chronological model predicts, and the difference in PR-AUC is computed on those identical runs. This is done for the last 30\% of runs and, to obtain more than one test period, for three consecutive non-overlapping windows (training on the first 40\%, 60\% and 80\% of runs and testing on the following 20\% or, for the last window, the remaining 20\%), pooled for inference.
-
-\subsection{Evaluation metrics and uncertainty}
-Accuracy is uninformative here because predicting ``pass'' for every run gives about 93\% accuracy. The main metric is PR-AUC, the average precision AP = $\sum_n$ ($R_n$ $-$ $R_{n-1}$) $P_n$ over the thresholds n, whose value for random guessing equals the defect rate $\pi$. Lift = AP / $\pi$ expresses performance as a multiple of random guessing and makes protocols with different defect rates comparable. ROC-AUC and best-threshold F1 are secondary; the precision--recall view is preferred for imbalanced data (Davis \& Goadrich, 2006; Saito \& Rehmsmeier, 2015).
-
-Uncertainty is shown with 95\% intervals from a moving-block bootstrap (Künsch, 1989) with blocks of 30 consecutive runs and 1,000 resamples, which preserves short-range temporal dependence and, in the paired design, applies the same resampled runs to both sets of predictions. A permutation test (2,000 label shuffles) tests whether a PR-AUC differs from chance. These intervals reflect the small number of failures but cannot account for dependence over longer ranges, so they are likely to be somewhat too narrow.
-
-\subsection{Drift analysis and adversarial validation}
-For each of the 446 usable sensors, the two-sample Kolmogorov--Smirnov (KS) statistic $D=\sup_x\,|F_1(x)-F_2(x)|$ compares the empirical distributions in the first 70\% and last 30\% of runs; significance is judged against a Bonferroni-corrected level of 0.05/446. To test whether drift explains the loss of performance without using test information, sensors are labelled from the training period only: the 1,096 training runs are split into two halves and each sensor is tested between halves. Sensors with a significant difference are labelled drifting (208), sensors with p $\geq$ 0.05 stable (101), and the remaining 137 are left out. Random forests are trained on 101-sensor subsets drawn from the drifting pool, from the stable pool (which has exactly 101 sensors, so these draws differ only in column order) and from all 446 sensors (20 draws each) and evaluated on the last 30\% of runs. As a check, the mean KS distance between the training and test periods is computed for the two labelled groups.
-
-Single-sensor tests can miss multivariate change. Adversarial validation therefore asks directly how well a random forest with 5-fold cross-validation can classify runs as belonging to an early or a late period from the sensors alone; the ROC-AUC of that classifier is 0.5 if the periods are indistinguishable and 1.0 if they are perfectly separable. A random 70/30 assignment of runs serves as control.
-
-\subsection{Time-only baseline (mechanism test)}
-If random cross-validation rewards temporal proximity, a predictor that sees no sensor at all should also look skilful. We therefore fitted a k-nearest-neighbour classifier (k = 25) on the normalised run index only. Under random cross-validation, neighbours in time from both sides of a test run are in the training set; under chronological validation only earlier runs are. The predictor uses no information about the process; it can only estimate the local defect rate.
-
-\subsection{SPC and anomaly-detection baselines}
-Five methods learn normal behaviour from the good runs of the training period only. (1) Hotelling $T^{2}$: after median imputation and standardisation, PCA retains 90\% of the variance (123 components in the 70/30 split), and the $T^{2}$ statistic $T^{2}$ = $\sum_j$ $z_j$$^{2}$ / $\lambda_j$ of the principal-component scores $z_j$ with eigenvalues $\lambda_j$ is the anomaly score (Kourti \& MacGregor, 1995); the upper control limit is the 99th percentile of the training $T^{2}$. (2) The squared prediction error (SPE or Q), the squared distance between a run and its PCA reconstruction, which captures departures from the correlation structure that $T^{2}$ does not. (3) A combined index, $T^{2}$/UCL + SPE/UCL. (4) The mean distance to the five nearest good training runs in the PCA space, in the spirit of He and Wang (2007). (5) An isolation forest trained on good runs. The scores are evaluated like model scores, on the 70/30 split and on the three-window design.
-
-\subsection{Cost analysis}
-Total cost is $C_{\mathrm{FN}}$ $\times$ (missed failures) + $C_{\mathrm{FP}}$ $\times$ (good runs flagged), with $C_{\mathrm{FP}}$ = 1 and $C_{\mathrm{FN}}$ in \{5, 10, 20, 50\}. No plant cost data exist for SECOM, so the ratios are assumptions and the analysis is a sensitivity analysis. Two trivial strategies are the benchmarks: inspecting nothing and inspecting everything. The optimal threshold is first chosen on cross-validated random forest scores of all runs, which is optimistic because the threshold and the evaluation use the same runs. As a stricter check, the threshold is chosen on out-of-fold predictions inside the training period only and applied to the last 30\% of runs. A recall-oriented screening rule is checked in a third way: models are trained on the first 60\% of runs, the threshold maximising the F2 measure is chosen on the next 10\% and applied unchanged to the last 30\%. The flagged set is then compared with a random flagged set of the same size: the number of failures caught is tested against the hypergeometric distribution, and the enrichment is the precision of the flagged set divided by the defect rate.
-
-\subsection{Control experiments}
-Three control experiments test whether the protocol gap is an artefact of the pipeline, for example of smaller training sets under chronological validation. (1) Order-permuted SECOM (negative control). The run order is shuffled at random, which destroys any temporal structure while keeping every other property of the data, and the four protocols are applied to ten different permutations. If the gap comes from time structure, it should vanish. (2) The Gas Sensor Array Drift dataset (positive control; UCI; 13,910 measurements of 16 chemical sensors over 36 months in ten batches, six gas classes) has strong, documented drift, so a large gap is expected. The metric is macro-F1, and the walk-forward protocol trains on batches 1 to b $-$ 1 and tests on batch b. (3) The AI4I 2020 predictive-maintenance dataset (10,000 synthetic machine records, 3.4\% failures; features: product type, air and process temperature, rotational speed, torque, tool wear), analysed in its given order. We had planned it as a stationary negative control, because it is synthetic; inspection showed that this assumption does not hold in index order (failures cluster in one block of 1,000 records and air temperature drifts), so it is reported as a further dataset with time structure and not as a negative control. The failure-mode flags were not used as features because they define the target. The controls are not defect-prediction studies on real production data and do not replace a second real manufacturing dataset.
-
-\subsection{Software and reproducibility}
-All random processes use fixed seeds. Analyses were run in Python with pandas, scikit-learn, imbalanced-learn, XGBoost and SciPy. Code, figures and result tables are in the repository listed in the Declarations.
-
-\section{Data}
-\subsection{SECOM}
 \begin{table}[tbp]
-\centering
-\small
-\caption{Characteristics of the SECOM dataset and of the data after preparation.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.440\textwidth}>{\raggedright\arraybackslash}p{0.521\textwidth}}
+\centering\footnotesize
+\caption{Evaluation design of SECOM classification studies, as described in their full text.}\label{tab:audit}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
 \toprule
-\textbf{Item} & \textbf{Value} \\ \midrule
-Source & UCI Machine Learning Repository (McCann \& Johnston, 2008) \\
-Production runs & 1,567 (19 July -- 17 October 2008) \\
-Sensors & 590 anonymised numeric variables; physical meaning not disclosed \\
-Failures & 104 (6.6\%); 1,463 passes \\
-Failures by period & 59 of the first 500 runs (11.8\%); 45 of the remaining 1,067 runs (4.2\%) \\
-Missing cells & About 4.5\% of all values \\
-Sensors removed for >50\% missing values & 28 \\
-Constant sensors & 116 \\
-Sensors in the drift analysis (non-constant, $\leq$50\% missing) & 446 \\
-Missing share among those 446 sensors & median 0.2\%, maximum 45.6\% \\
-Outlying values (robust z-score > 3.5) & 3.0\% of cells; 74 sensors have more than 5\% outlying values \\
-Sensor pairs with |r| > 0.9 & 347 \\
-Mean number of outlying sensors per run & failed runs 16.2, passed runs 13.2 (descriptive) \\
+Study & Split & Preprocessing relative to the split & Time order used \\
+\midrule
+\citet{salem2018} & Ten-fold cross-validation; one 70/30 comparison & Imputation, resampling and selection inside each fold & Not reported \\\addlinespace
+\citet{park2024} & Single 70/30 split (73 and 31 failures) & Fitted on training data after the split & No; a chronological split has 78 and 26 failures \\\addlinespace
+\citet{farrag2024}, preprint & 70/30 split and stratified five-fold cross-validation & Correlation filter on all data; scaling and resampling on training data & No; random folds \\\addlinespace
+\citet{zheng2025} & Not described & Not described & Not reported \\\addlinespace
+\citet{allahverdi2026pre}, preprint & Random five-fold, rolling origin and chronological hold-out & Fitted on training data & Yes \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
-The label is coded 1 for failure and 0 for pass (the original file uses 1 and $-$1). The high number of strongly correlated sensors motivates feature selection and PCA.
+
+\subsection{Closest work and grey literature}
+Because methodological and negative findings often appear first outside journals, we also searched arXiv, Research Square and the open web for time-ordered evaluations of SECOM. This grey-literature search was targeted, not systematic. It led to the preprint of \citet{allahverdi2026pre}, since published in revised form as \citet{allahverdi2026}. The preprint reports a random-forest ROC-AUC of 0.768 under random cross-validation, mean values between 0.514 and 0.599 for five model families under rolling-origin evaluation, and a screening rule evaluated on the last 30\% of runs. We could read the preprint in full but only the bibliographic record of the published version, so all numerical comparisons below refer to the preprint. Its random and forward scores are computed on different units, and it attributes the gap to neighbouring units and non-stationarity without testing the two explanations separately. The present study starts from that point: it pairs the comparison on identical runs and separates the explanations.
+
+\subsection{Process monitoring and drift}
+Multivariate statistical process control learns normal behaviour from in-control data and signals departures, for example with Hotelling's $T^2$ and residual statistics in a principal-component space \citep{kourti1995}. \citet{he2007} proposed a nearest-neighbour rule for semiconductor processes, and isolation forests are a general-purpose alternative \citep{liu2008}. Changes in the data distribution or in the relation between inputs and target are studied as concept drift \citep{gama2014}; locating and explaining such changes is less developed than detecting them \citep{hinder2024}. \citet{jourdan2021} reported strong degradation of classifiers over time on industrial gas-sensor data, which we use as a positive control.
+
+\section{Data and methods}
+\subsection{Data}
+SECOM contains 1,567 production runs recorded between 19 July and 17 October 2008. Each run has 590 anonymised sensor values, a time stamp and a pass/fail label; 104 runs (6.6\%) failed. We sorted the runs by time stamp. About 4.5\% of the values are missing, and 116 sensors are constant. The failure rate is not stable (Figure~\ref{fig:timeline}): it is 11.8\% in the first 500 runs and 4.2\% afterwards. Production was also uneven, so that 50 consecutive runs span a median of \DaysFifty{} days and 100 runs a median of \DaysHundred{} days.
 
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=1.00\textwidth]{figures/fig2.png}
-\caption{Exploratory analysis of SECOM: (a) class distribution, (b) share of missing values per sensor, (c) weekly defect rate.}
+\centering\includegraphics[width=0.92\linewidth]{figures/fig_timeline.pdf}
+\caption{Weekly failure rate with 95\% Wilson intervals (top) and number of runs (bottom). The dotted line marks the 70/30 chronological split.}\label{fig:timeline}
 \end{figure}
-Figure 2 shows the strong imbalance, that most sensors have almost no missing values while a small group is largely missing, and that the defect rate is not constant over time. The change in defect rate between the first 500 and the remaining runs is the reason for comparing protocols through lift, and it is already a first indication that the process or the test practice changed during the three months.
 
-\subsection{Control datasets}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Control datasets.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.207\textwidth}>{\raggedright\arraybackslash}p{0.171\textwidth}>{\raggedright\arraybackslash}p{0.254\textwidth}>{\raggedright\arraybackslash}p{0.094\textwidth}>{\raggedright\arraybackslash}p{0.199\textwidth}}
-\toprule
-\textbf{Dataset} & \textbf{Records} & \textbf{Features used} & \textbf{Target} & \textbf{Role} \\ \midrule
-SECOM with shuffled run order & 1,567 (10 permutations) & 446--562 sensors as in the main analysis & Pass/fail (6.6\% fail) & Negative control: time structure destroyed \\
-Gas Sensor Array Drift (Vergara et al., 2012; UCI 224) & 13,910 in ten batches over 36 months & 128 features from 16 chemical sensors & Six gas classes & Positive control: strong documented drift \\
-AI4I 2020 predictive maintenance (Matzka, 2020; UCI 601) & 10,000 synthetic records, 339 failures (3.4\%) & Product type, air and process temperature, rotational speed, torque, tool wear & Machine failure & Additional dataset with time structure in index order \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Models and preprocessing}
+We used three standard classifiers because the question concerns evaluation, not model novelty: L2-regularised logistic regression ($C=0.05$); random forest \citep{breiman2001} with 300 trees and at least three units per leaf; and XGBoost \citep{chen2016} with 300 trees of depth 3, learning rate 0.05, row subsampling 0.8 and column subsampling 0.6. Class imbalance was handled with class weights. Every data-dependent step was fitted on the training runs of each split only: removal of sensors with more than 50\% missing values or no variation, median imputation, standardisation, selection of the 40 sensors with the highest estimated mutual information with the label \citep{ross2014}, and computation of the class weights. Outliers were kept, since extreme values may carry the signal of interest.
+
+These settings were fixed for the main analysis. To check their influence, we repeated the comparison with nested tuning \citep{varma2006}. Ten random configurations per model, including the number of selected sensors (10 to 80), were compared by average precision on inner folds. The inner folds were stratified and random for the random protocol and forward-chained for the chronological protocol.
+
+\subsection{Validation protocols and paired comparison}\label{sec:protocols}
+Random validation is stratified five-fold cross-validation, repeated with 20 random partitions. We report the mean over partitions because the result of a single partition varies considerably (Section~\ref{sec:rq1}). Forward validation trains only on runs that precede the evaluated runs. We used three designs: (i) a chronological split with 1,096 training and 471 test runs; (ii) three consecutive test windows, each predicted from all earlier runs, starting after 40\%, 60\% and 80\% of the data; and (iii) walk-forward evaluation of runs 501 to 1,567 with an expanding training set and retraining after every 150, 50, 25 or 10 runs. Blocked five-fold cross-validation, in which the folds are contiguous but later runs may be used for training, serves as an intermediate case. Figure~\ref{fig:protocols} illustrates the designs.
+
+\begin{figure}[tbp]
+\centering\includegraphics[width=0.95\linewidth]{figures/fig_protocols.pdf}
+\caption{Validation protocols. Each bar shows one training and evaluation step along the production sequence. Only the chronological split, the three windows and walk-forward evaluation restrict training to earlier runs.}\label{fig:protocols}
+\end{figure}
+
+The protocols evaluate different runs, and the failure rate differs between them. We therefore restrict the random-validation scores to exactly the runs that a forward protocol evaluates and compute the difference on these runs. This paired difference is our estimate of optimism.
+
+\subsection{Metrics and uncertainty}
+The main metrics are ROC-AUC and the area under the precision--recall curve (PR-AUC, computed as average precision), which is more informative for rare events \citep{davis2006,saito2015}. PR-AUC depends on the failure rate, so we also report lift, defined as PR-AUC divided by the failure rate of the evaluated runs; an uninformative model has a lift of about 1. Scores are pooled over folds, which can distort ROC-AUC when folds differ in failure rate \citep{forman2010}. For blocked and forward protocols we therefore also computed ROC-AUC from pairs within the same fold.
+
+Uncertainty is expressed as 95\% percentile intervals from a moving-block bootstrap \citep{kunsch1989} with 2,000 resamples and blocks of 30 consecutive runs. For random validation, the statistic is averaged over the 20 partitions within each resample. Paired differences use the same resampled runs for both protocols. We repeated the main comparisons with blocks of 100 runs. The intervals condition on the trained models and do not include the variation that new training data would cause. With 26 failures among 471 runs, a two-sided 5\% test has 80\% power only for a ROC-AUC of about \MdeLast{} or more; with 45 failures among 1,067 runs, the value is \MdeWf{} (null variance of \citealp{hanley1982}, assuming independent runs). Non-significant forward results are therefore not evidence of zero skill.
+
+\subsection{Decomposing apparent skill}\label{sec:decomp}
+Four analyses address RQ2.
+
+\emph{Time-only predictor.} A $k$-nearest-neighbour classifier ($k=25$) receives only the position of a run in the production sequence. Any skill it shows under random validation comes from temporal clustering of failures.
+
+\emph{Within-block label permutation.} We permuted the labels at random within consecutive blocks of 50 runs and repeated random cross-validation with the permuted labels, 50 times in total. The permutation preserves the failure rate of every block and the sensor data, but it removes any relation between sensors and failures within a block. If $A$ is the ROC-AUC with the true labels and $A_0$ the mean ROC-AUC with permuted labels, the share $(A_0-0.5)/(A-0.5)$ is the part of the apparent skill that the local failure rate can reproduce. Clustering on a scale finer than 50 runs is also removed by the permutation, so the share is a lower bound for the contribution of failure clustering.
+
+\emph{Within-block ROC-AUC.} We computed ROC-AUC from pairs of failed and passed runs in the same block of 25, 50 or 100 runs. Differences in failure rate between blocks cannot contribute to this quantity.
+
+\emph{Block-length sweep.} We assigned contiguous blocks of 5 to 100 runs at random to five folds, ten times per block length. Longer blocks separate the test runs further from their neighbours in the training set.
+
+Two controls accompany these analyses. In the negative control we shuffled the order of the runs ten times and repeated all protocols. This keeps the training-set sizes and the sensor--label pairs but removes temporal order, so a gap caused by training-set size would persist. As a positive control we compared random and walk-forward validation on the Gas Sensor Array Drift data \citep{vergara2012}, which contain 13,910 measurements in ten batches over 36 months and are known to drift.
+
+\subsection{Drift, monitoring baselines and cost}
+We compared the distribution of each of the \KSn{} non-constant sensors with at most 50\% missing values between the first 70\% and the last 30\% of runs with the Kolmogorov--Smirnov (KS) distance. Because consecutive runs are dependent, the usual $p$-values are too small. We therefore obtained the null distribution by assigning blocks of 50 runs at random to the two periods (2,000 assignments) and controlled the false discovery rate at 5\% \citep{benjamini1995}. We also measured how well a random forest separates the first 70\% from the last 30\% of runs using the sensors alone (adversarial validation). To test whether drifting sensors cause the loss, sensors were labelled within the training period only, by comparing its two halves: \NStable{} sensors were labelled stable (KS $p\geq 0.05$) and \NDrift{} drifting ($p<0.05/446$). We trained models on the stable set and on 20 random subsets of equal size from the drifting sensors and from all sensors.
+
+Five monitoring baselines were fitted to earlier passed runs only: Hotelling's $T^2$ and the squared prediction error in a principal-component space with 90\% of the variance, their combined index, the mean distance to the five nearest passed runs, and an isolation forest.
+
+For the cost analysis, a missed failure costs $C_{FN}$ and the inspection of a good unit costs $C_{FP}=1$, with $C_{FN}/C_{FP}$ equal to 5, 10, 20 or 50. The ratios are assumptions because plant costs are not available. A model is useful only if it is cheaper than both trivial strategies, inspecting nothing and inspecting everything.
+
+\subsection{Status of the analyses}
+The chronological comparison was planned before the other analyses. The decomposition, the retraining experiment and the controls were added after a first set of results was known, and the analysis was revised once to use repeated partitions and to fit the missing-value filter and the class weights inside each split. The study should therefore be read as exploratory. Results that contradicted our initial expectations are reported as well. Two variants are available in the repository but not discussed further because they did not change the conclusions: synthetic oversampling instead of class weights for logistic regression, and a sliding training window of 500 runs, for which the ROC-AUC was between \XGBSlideAuc{} and \LRSlideAuc{}.
+
 \section{Results}
-\subsection{Performance under four validation protocols (RQ1)}
-\begin{table}[tbp]
-\centering
-\scriptsize
-\caption{Performance of the same pipeline under four validation protocols. Lift is PR-AUC divided by the defect rate of the evaluated runs; intervals are 95\% moving-block bootstrap intervals.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.156\textwidth}>{\raggedright\arraybackslash}p{0.191\textwidth}>{\raggedright\arraybackslash}p{0.059\textwidth}>{\raggedright\arraybackslash}p{0.064\textwidth}>{\raggedright\arraybackslash}p{0.091\textwidth}>{\raggedright\arraybackslash}p{0.065\textwidth}>{\raggedright\arraybackslash}p{0.059\textwidth}>{\raggedright\arraybackslash}p{0.122\textwidth}>{\raggedright\arraybackslash}p{0.070\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Protocol} & \textbf{Runs} & \textbf{Failures} & \textbf{Defect rate} & \textbf{PR-AUC} & \textbf{Lift} & \textbf{95\% CI of lift} & \textbf{ROC-AUC} \\ \midrule
-Logistic regression & Random stratified 5-fold & 1567 & 104 & 0.066 & 0.120 & 1.81 & 1.38--2.82 & 0.636 \\
-Logistic regression & Blocked 5-fold & 1567 & 104 & 0.066 & 0.090 & 1.36 & 1.10--1.91 & 0.575 \\
-Logistic regression & Chronological 70/30 & 471 & 26 & 0.055 & 0.065 & 1.18 & 0.98--1.78 & 0.568 \\
-Logistic regression & Walk-forward & 1067 & 45 & 0.042 & 0.053 & 1.25 & 0.97--2.34 & 0.551 \\
-Random forest & Random stratified 5-fold & 1567 & 104 & 0.066 & 0.178 & 2.69 & 1.90--3.95 & 0.751 \\
-Random forest & Blocked 5-fold & 1567 & 104 & 0.066 & 0.106 & 1.60 & 1.18--2.11 & 0.607 \\
-Random forest & Chronological 70/30 & 471 & 26 & 0.055 & 0.053 & 0.95 & 0.83--1.44 & 0.483 \\
-Random forest & Walk-forward & 1067 & 45 & 0.042 & 0.047 & 1.12 & 0.86--2.19 & 0.501 \\
-XGBoost & Random stratified 5-fold & 1567 & 104 & 0.066 & 0.139 & 2.09 & 1.64--3.04 & 0.713 \\
-XGBoost & Blocked 5-fold & 1567 & 104 & 0.066 & 0.102 & 1.53 & 1.20--1.97 & 0.622 \\
-XGBoost & Chronological 70/30 & 471 & 26 & 0.055 & 0.058 & 1.05 & 0.87--1.39 & 0.543 \\
-XGBoost & Walk-forward & 1067 & 45 & 0.042 & 0.055 & 1.30 & 1.05--2.07 & 0.592 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Optimism of random validation (RQ1)}\label{sec:rq1}
+Random validation gave a ROC-AUC of \LRRandAuc{} for logistic regression, \RFRandAuc{} for random forest and \XGBRandAuc{} for XGBoost over all runs (Table~\ref{tab:protocols}). On the last 30\% of runs, the values under random validation were \LRRandLastAuc{}, \RFRandLastAuc{} and \XGBRandLastAuc{}; under the chronological split they were \LRChrAuc{}, \RFChrAuc{} and \XGBChrAuc{} on the same runs. All three chronological intervals include 0.5. The pattern was the same for the three windows and for walk-forward evaluation (Figure~\ref{fig:paired}). Lift shows the same ordering (Appendix Table~\ref{tab:protocols_lift}).
+
+\input{tables/protocols}
+
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=0.89\textwidth]{figures/fig3.png}
-\caption{Lift over random guessing by validation protocol with 95\% moving-block bootstrap intervals.}
+\centering\includegraphics[width=\linewidth]{figures/fig_paired.pdf}
+\caption{ROC-AUC under random and forward validation on identical runs, with 95\% moving-block bootstrap intervals. `Forward 150', `25' and `10' denote walk-forward evaluation with retraining after that number of runs. The dashed line marks chance.}\label{fig:paired}
 \end{figure}
-For every model, lift was highest under random cross-validation and lower under the time-aware protocols (Table 3, Figure 3). For random forest, lift fell from 2.69 (95\% CI 1.90--3.95) under random cross-validation to 1.60 under blocked cross-validation, 0.95 (0.83--1.44) under the chronological split and 1.12 under walk-forward evaluation. XGBoost fell from 2.09 to 1.05 and 1.30, and logistic regression from 1.81 to 1.18 and 1.25. Under the chronological protocol the interval includes 1 for 3 of 3 models. Different protocols evaluate different runs with different defect rates, so these numbers alone do not isolate the effect of the protocol. The paired analysis below does.
 
-\subsection{Paired comparison on the same runs (RQ1)}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Paired comparison on the same 471 runs (last 30\%, 26 failures). Lift with 95\% moving-block bootstrap interval; the last two columns give the paired difference in PR-AUC to the chronological result with its interval.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.114\textwidth}>{\raggedright\arraybackslash}p{0.120\textwidth}>{\raggedright\arraybackslash}p{0.120\textwidth}>{\raggedright\arraybackslash}p{0.132\textwidth}>{\raggedright\arraybackslash}p{0.211\textwidth}>{\raggedright\arraybackslash}p{0.216\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Lift, random CV} & \textbf{Lift, blocked CV} & \textbf{Lift, chronological} & \textbf{PR-AUC gap: random minus chronological} & \textbf{PR-AUC gap: blocked minus chronological} \\ \midrule
-Logistic regression & 3.40 (1.62--6.11) & 1.56 (0.98--2.96) & 1.18 (0.71--2.51) & 0.122 (0.034 to 0.258) & 0.021 (-0.028 to 0.094) \\
-Random forest & 3.44 (1.85--6.16) & 1.17 (0.76--2.39) & 0.95 (0.58--1.69) & 0.137 (0.054 to 0.278) & 0.012 (-0.011 to 0.061) \\
-XGBoost & 2.46 (1.39--4.14) & 1.47 (0.93--3.07) & 1.05 (0.63--1.77) & 0.078 (0.028 to 0.155) & 0.023 (-0.013 to 0.106) \\
-\bottomrule
-\end{tabular}
-\end{table}
+The paired differences in Table~\ref{tab:gaps} quantify the optimism. For random forest, random validation exceeded the chronological split by \RFGapChrAuc{} in ROC-AUC (95\% interval \RFGapChrAucCI{}) and by \RFGapChrAp{} in PR-AUC (\RFGapChrApCI{}). For random forest and XGBoost, every ROC-AUC interval excluded zero. For logistic regression, which has the lowest apparent skill, the differences were smaller, and the intervals for the three windows and for retraining every 25 runs included zero. Bootstrap blocks of 100 runs, checked for the first three rows of Table~\ref{tab:gaps}, led to the same conclusions.
+
+\input{tables/gaps}
+
+Repeating the partitions matters. On the last 30\% of runs, the lift of random forest had a mean of \RFRandLastLift{} and a standard deviation of \RFRandLastSd{} across the 20 partitions. A single partition can thus considerably overstate or understate the optimism. Nested tuning left the difference for logistic regression and random forest intact, while the difference for XGBoost shrank and its interval included zero (Appendix Table~\ref{tab:tuned}). The tuned random scores come from one partition and are correspondingly uncertain.
+
+\subsection{Sources of the apparent skill (RQ2)}
+\paragraph{Failures cluster in time.} A predictor that sees only the run index reached a ROC-AUC of \TimeRandAuc{} (\TimeRandAucCI{}) and a lift of \TimeRandLift{} under random validation. This is similar to logistic regression with sensor data. On the last 30\% of runs its ROC-AUC was \TimeLastAuc{}, below the \RFRandLastAuc{}--\XGBRandLastAuc{} of the tree-based models, although these differences are uncertain. Clustering also exists on a very short scale: the run directly after a failure failed in \ClAfter{}\% of cases, compared with \ClNull{}\% expected if the order within blocks of 50 runs were random ($p=\ClP{}$).
+
+\paragraph{The local failure rate explains part of the skill.} With labels permuted within blocks of 50 runs, random validation still produced a ROC-AUC of \LRNullAuc{} to \RFNullAuc{} (Table~\ref{tab:mechanism}), although no relation between sensors and failures was left within the blocks. The models achieve this by recognising the period of a run from its sensor values, which is easy here: a classifier separated the first 70\% from the last 30\% of runs with a ROC-AUC of \AdvAll{}, compared with \AdvCtl{} for a random division. The local failure rate thus reproduces \LRShare{}\% of the excess ROC-AUC of logistic regression, \RFShare{}\% for random forest and \XGBShare{}\% for XGBoost (Figure~\ref{fig:decomposition}).
+
+\input{tables/mechanism}
+
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=0.86\textwidth]{figures/fig4.png}
-\caption{Lift on identical test runs under three protocols with 95\% moving-block bootstrap intervals.}
+\centering\includegraphics[width=0.68\linewidth]{figures/fig_decomposition.pdf}
+\caption{Apparent skill under random validation over all runs, divided into the part reproduced by the local failure rate and the remaining association. The axis starts at chance.}\label{fig:decomposition}
 \end{figure}
-Scored on the same 471 runs, random cross-validation gave a higher PR-AUC than the chronological model for all three models, and the paired interval excluded zero for 3 of 3 (Table 4). For random forest the difference was 0.137 (95\% CI 0.054 to 0.278). Blocked cross-validation was close to the chronological result: its paired interval excluded zero for 0 of 3 models. H1 is supported for random cross-validation. Blocked cross-validation removed most of the inflation but, as the time-only baseline below shows, not necessarily all of it.
 
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Three consecutive, non-overlapping test windows. Lift of the chronological model (trained on all earlier runs) and of random cross-validation on the same runs; the last column gives the paired PR-AUC gap on the pooled windows with its interval.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.187\textwidth}>{\raggedright\arraybackslash}p{0.176\textwidth}>{\raggedright\arraybackslash}p{0.075\textwidth}>{\raggedright\arraybackslash}p{0.151\textwidth}>{\raggedright\arraybackslash}p{0.129\textwidth}>{\raggedright\arraybackslash}p{0.195\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Test window (runs)} & \textbf{Failures} & \textbf{Lift, chronological} & \textbf{Lift, random CV} & \textbf{Pooled PR-AUC gap (95\% CI)} \\ \midrule
-Logistic regression & 626-939 & 11 & 1.47 & 4.95 &  \\
-Logistic regression & 940-1253 & 11 & 1.16 & 6.12 &  \\
-Logistic regression & 1253-1567 & 17 & 1.54 & 3.59 &  \\
-Logistic regression & pooled (3 windows) & 39 & 1.23 & 3.71 & 0.103 (0.012 to 0.201) \\
-Random forest & 626-939 & 11 & 2.12 & 13.33 &  \\
-Random forest & 940-1253 & 11 & 1.40 & 3.94 &  \\
-Random forest & 1253-1567 & 17 & 1.35 & 4.41 &  \\
-Random forest & pooled (3 windows) & 39 & 1.36 & 5.81 & 0.185 (0.084 to 0.308) \\
-XGBoost & 626-939 & 11 & 2.88 & 8.10 &  \\
-XGBoost & 940-1253 & 11 & 1.07 & 3.00 &  \\
-XGBoost & 1253-1567 & 17 & 1.32 & 2.95 &  \\
-XGBoost & pooled (3 windows) & 39 & 1.42 & 3.38 & 0.081 (0.028 to 0.153) \\
-\bottomrule
-\end{tabular}
-\end{table}
-The result is not specific to one split (Table 5). In each of the three windows the random-cross-validation lift exceeded the chronological lift for every model, and on the pooled 940 runs (39 failures) the paired PR-AUC gap excluded zero for 3 of 3 models. A permutation test of the chronological PR-AUC on the last 30\% gave p = 0.41 (logistic regression), 0.82 (random forest), 0.65 (XGBoost), so none of the chronological predictions could be distinguished from chance, whereas the random-cross-validation predictions on the same runs had much higher PR-AUC.
+\paragraph{The rest is local.} The apparent skill is not only an artefact of clustering. Among runs of the same 50-run block, random forest still ranked failed above passed runs with a ROC-AUC of \RFWithin{} (\RFWithinCI{}). Under random validation, the models therefore do find a sensor--failure relation that distinguishes runs produced within about two days of each other. This relation does not appear to transfer: under forward validation, the same type of model is close to chance.
 
-\subsection{Mechanism: temporal confounding (RQ2)}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Predictor that sees only the normalised run index (k-nearest neighbours, k = 25). No sensor information is used.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.350\textwidth}>{\raggedright\arraybackslash}p{0.083\textwidth}>{\raggedright\arraybackslash}p{0.133\textwidth}>{\raggedright\arraybackslash}p{0.092\textwidth}>{\raggedright\arraybackslash}p{0.083\textwidth}>{\raggedright\arraybackslash}p{0.173\textwidth}}
-\toprule
-\textbf{Protocol} & \textbf{Runs} & \textbf{Defect rate} & \textbf{PR-AUC} & \textbf{Lift} & \textbf{95\% CI of lift} \\ \midrule
-Random stratified 5-fold (all runs) & 1567 & 0.066 & 0.125 & 1.88 & 1.12--2.57 \\
-Blocked 5-fold (all runs) & 1567 & 0.066 & 0.103 & 1.55 & 0.91--2.16 \\
-Chronological 70/30 (last 30\%) & 471 & 0.055 & 0.055 & 1.00 & 0.61--1.69 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[tbp]
-\centering
-\small
-\caption{Adversarial validation: ROC-AUC of a random forest that tries to tell early runs from later runs using the sensors alone. The last three rows use sensor subsets (first 70\% versus last 30\% of runs).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.807\textwidth}>{\raggedright\arraybackslash}p{0.154\textwidth}}
-\toprule
-\textbf{Comparison or sensor set} & \textbf{ROC-AUC} \\ \midrule
-Chronological: first 70\% vs last 30\% & 0.992 \\
-Training runs 0-626 vs test window 626-939 & 0.997 \\
-Training runs 0-940 vs test window 940-1253 & 0.998 \\
-Training runs 0-1253 vs test window 1253-1567 & 0.996 \\
-Control: random 70/30 assignment & 0.506 \\
-Stable sensors (labelled within the training period) (n = 101) & 0.915 \\
-Drifting sensors (random 101 of them) (n = 101) & 0.993 \\
-Random 101 of all 446 sensors (n = 101) & 0.986 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Proximity matters at short range.} The block-length sweep supports this interpretation (Figure~\ref{fig:blocklength}). For the tree-based models, 36--42\% of the total decline between random and blocked validation occurred as soon as single runs were replaced by blocks of only five runs. The ROC-AUC then declined gradually and was \RFBlkAuc{} for random forest with five contiguous blocks. Because blocked validation still trains on later runs, it remained above the forward estimates. Removing a further 100 runs on each side of the test block reduced the pooled ROC-AUC of random forest to \RFGapAuc{}; however, the corresponding reduction was much smaller when only pairs within the same fold were compared, so we do not interpret the pooled value as complete loss of skill.
+
 \begin{figure}[tbp]
-\centering
-\includegraphics[width=1.00\textwidth]{figures/fig5.png}
-\caption{Mechanism tests: (a) lift under random cross-validation of a predictor using only the run order and of the three sensor-based models; (b) separability of early and late runs from the sensors.}
+\centering\includegraphics[width=0.68\linewidth]{figures/fig_blocklength.pdf}
+\caption{ROC-AUC over all runs when folds are built from contiguous blocks of increasing length. Error bars show the standard deviation over random assignments of blocks to folds; the last point has a single assignment.}\label{fig:blocklength}
 \end{figure}
-A predictor that sees no sensor at all, only the run index, reached a lift of 1.88 (95\% CI 1.12--2.57) under random cross-validation (Table 6). That is comparable to logistic regression on 590 sensors (1.81) and not far from XGBoost (2.09). Under the chronological split the same predictor had a lift of 1.00, i.e. no skill, as it must. The predictor can only exploit the fact that failures are not spread evenly in time: neighbouring runs share a local defect rate, and random folds put neighbours into the training set. Under blocked cross-validation the predictor still had a lift of 1.55, which shows that blocking with only five blocks leaves some temporal information available at the block boundaries.
 
-The sensors also identify the period almost perfectly. A classifier trained on the sensors told the first 70\% of runs from the last 30\% with an ROC-AUC of 0.992, and the three consecutive windows with 0.997, 0.998 and 0.996, against 0.506 for a random assignment of runs (Table 7). Even the 101 sensors labelled stable within the training period separated early from late runs with an ROC-AUC of 0.915. In such data, a run carries a time stamp in its sensor values, so a random fold lets the model recognise the neighbourhood of a test run. H2 is supported.
+\paragraph{Controls.} When the run order was shuffled, random and 70/30 validation agreed for all models; the mean paired differences in ROC-AUC were between $-0.005$ and $0.03$ (Appendix Table~\ref{tab:shuffle}). A smaller training set therefore does not explain the gap. Shuffling leaves period information in the sensors, so the skill in shuffled data must not be read as evidence of a transferable relation. In the gas-sensor data, macro-F1 of random forest fell from \GasRFRand{} under random validation to \GasRFWf{} when each batch was predicted from earlier batches (logistic regression \GasLRRand{} to \GasLRWf{}, XGBoost \GasXGBRand{} to \GasXGBWf{}). The approach thus finds no gap where none should exist and a large one where drift is documented.
 
-\subsection{Control experiments (RQ2)}
-\begin{table}[tbp]
-\centering
-\small
-\caption{Negative control: SECOM with shuffled run order. Lift (mean and standard deviation over 10 permutations).}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.262\textwidth}>{\raggedright\arraybackslash}p{0.321\textwidth}>{\raggedright\arraybackslash}p{0.133\textwidth}>{\raggedright\arraybackslash}p{0.221\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Protocol} & \textbf{Mean lift} & \textbf{SD over permutations} \\ \midrule
-Logistic regression & Random stratified 5-fold & 1.74 & 0.19 \\
-Logistic regression & Blocked 5-fold & 1.79 & 0.11 \\
-Logistic regression & Chronological 70/30 & 1.83 & 0.47 \\
-Logistic regression & Walk-forward & 1.98 & 0.34 \\
-Random forest & Random stratified 5-fold & 2.31 & 0.24 \\
-Random forest & Blocked 5-fold & 2.35 & 0.23 \\
-Random forest & Chronological 70/30 & 2.68 & 0.71 \\
-Random forest & Walk-forward & 2.49 & 0.41 \\
-XGBoost & Random stratified 5-fold & 2.12 & 0.14 \\
-XGBoost & Blocked 5-fold & 2.12 & 0.29 \\
-XGBoost & Chronological 70/30 & 2.24 & 0.61 \\
-XGBoost & Walk-forward & 2.24 & 0.37 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Positive control: Gas Sensor Array Drift dataset (ten batches, six classes). Macro-F1 with 95\% moving-block bootstrap interval.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.218\textwidth}>{\raggedright\arraybackslash}p{0.267\textwidth}>{\raggedright\arraybackslash}p{0.169\textwidth}>{\raggedright\arraybackslash}p{0.109\textwidth}>{\raggedright\arraybackslash}p{0.162\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Protocol} & \textbf{Samples evaluated} & \textbf{Macro-F1} & \textbf{95\% CI} \\ \midrule
-Logistic regression & Random stratified 5-fold & 13910 & 0.990 & 0.987--0.993 \\
-Logistic regression & Blocked 5-fold & 13910 & 0.877 & 0.829--0.920 \\
-Logistic regression & Chronological 70/30 & 4173 & 0.743 & 0.620--0.815 \\
-Logistic regression & Walk-forward & 13465 & 0.769 & 0.706--0.818 \\
-Random forest & Random stratified 5-fold & 13910 & 0.994 & 0.992--0.996 \\
-Random forest & Blocked 5-fold & 13910 & 0.826 & 0.780--0.875 \\
-Random forest & Chronological 70/30 & 4173 & 0.613 & 0.503--0.669 \\
-Random forest & Walk-forward & 13465 & 0.702 & 0.645--0.746 \\
-XGBoost & Random stratified 5-fold & 13910 & 0.994 & 0.992--0.996 \\
-XGBoost & Blocked 5-fold & 13910 & 0.847 & 0.804--0.887 \\
-XGBoost & Chronological 70/30 & 4173 & 0.624 & 0.535--0.684 \\
-XGBoost & Walk-forward & 13465 & 0.687 & 0.631--0.726 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{AI4I 2020 dataset in its given order. PR-AUC with 95\% moving-block bootstrap interval.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.222\textwidth}>{\raggedright\arraybackslash}p{0.272\textwidth}>{\raggedright\arraybackslash}p{0.170\textwidth}>{\raggedright\arraybackslash}p{0.095\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Protocol} & \textbf{Records evaluated} & \textbf{PR-AUC} & \textbf{95\% CI} \\ \midrule
-Logistic regression & Random stratified 5-fold & 10000 & 0.424 & 0.376--0.469 \\
-Logistic regression & Blocked 5-fold & 10000 & 0.357 & 0.306--0.408 \\
-Logistic regression & Chronological 70/30 & 3000 & 0.371 & 0.267--0.516 \\
-Logistic regression & Walk-forward & 9000 & 0.338 & 0.277--0.396 \\
-Random forest & Random stratified 5-fold & 10000 & 0.761 & 0.703--0.814 \\
-Random forest & Blocked 5-fold & 10000 & 0.506 & 0.439--0.587 \\
-Random forest & Chronological 70/30 & 3000 & 0.705 & 0.590--0.795 \\
-Random forest & Walk-forward & 9000 & 0.436 & 0.363--0.523 \\
-XGBoost & Random stratified 5-fold & 10000 & 0.730 & 0.667--0.786 \\
-XGBoost & Blocked 5-fold & 10000 & 0.550 & 0.490--0.610 \\
-XGBoost & Chronological 70/30 & 3000 & 0.666 & 0.551--0.773 \\
-XGBoost & Walk-forward & 9000 & 0.515 & 0.455--0.585 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=1.00\textwidth]{figures/fig6.png}
-\caption{Control experiments: (a) SECOM with shuffled run order (lift, mean $\pm$ SD over 10 permutations); (b) Gas Sensor Array Drift (macro-F1).}
-\end{figure}
-The shuffled-order control behaves as expected for an artefact-free comparison (Table 8). When the run order was destroyed, the four protocols gave similar lifts for every model: for random forest 2.31 under random cross-validation, 2.35 under blocked cross-validation, 2.68 under the chronological split and 2.49 under walk-forward evaluation. The mean difference between the random-cross-validation lift and the chronological lift over the ten permutations was -0.09 (SD 0.58) for logistic regression, -0.36 (SD 0.75) for random forest, -0.12 (SD 0.63) for xgboost, i.e. no positive gap, and the variation among permutations reflects the small number of failures in each test set. A smaller training set under chronological validation therefore does not by itself produce the gap seen in the real order, and H6 is supported for the negative control. The control also shows that the models have genuine skill when the order is meaningless (lift of about 2.7 for random forest even under the chronological split). What disappears in the real order is not the association between sensors and failures as such, but its stability over time.
+\subsection{Possible remedies (RQ3)}
+\paragraph{Stable sensors.} Distribution shift is widespread. Under the independence assumption with Bonferroni correction, \KSiid{} of \KSn{} sensors (\KSiidPct{}\%) differed between the two periods; with the block-based null distribution the number was \KSfdr{}. The median KS distance was \KSmed{}, compared with \KSnull{} under the null. Sensors labelled drifting within the training period also shifted more afterwards (mean KS distance \KSdr{}, compared with \KSst{} for stable sensors). Nevertheless, models restricted to stable sensors did not perform better on later runs than models using drifting or randomly chosen sensors (Appendix Table~\ref{tab:subsets}). One reason may be that stability of single sensors does not imply stability of their joint distribution: the stable sensors alone still separated early from late runs with a ROC-AUC of \AdvStable{}.
 
-In the Gas Sensor Array Drift dataset, which has strong, documented drift, the pattern is far larger (Table 9): random forest reached a macro-F1 of 0.994 under random cross-validation and 0.613 under the chronological split (0.702 under walk-forward evaluation); logistic regression fell from 0.990 to 0.743 and XGBoost from 0.994 to 0.624. This is consistent with earlier reports of strong degradation on this dataset (Jourdan et al., 2021) and shows that the evaluation approach detects a large gap where one is known to exist.
+\paragraph{Frequent retraining.} If the relation is local, recent data should help. The walk-forward ROC-AUC of XGBoost rose from \XGBWfAAuc{} with retraining every 150 runs to \XGBWfDAuc{} (\XGBWfDAucCI{}) with retraining every 10 runs, and its lift from \XGBWfALift{} to \XGBWfDLift{}, with a lift interval that excluded 1. Random forest changed little (\RFWfAAuc{} to \RFWfDAuc{}), and logistic regression showed no clear trend. This is weak evidence of forward skill for one model. It should be weighed against the simplest alternative: using the failure rate of the preceding 50 runs as the risk score gave a ROC-AUC of \TrailAuc{}. Retraining every 10 runs also assumes that test results are available within hours.
 
-The AI4I dataset, which we had planned as a stationary control, did not behave as one in its index order (Table 10): random forest reached a PR-AUC of 0.761 under random cross-validation, 0.506 under blocked cross-validation and 0.436 under walk-forward evaluation. The index order of this synthetic dataset is not exchangeable: 134 of its 339 failures lie in a single block of 1,000 records (UDI 4,001--5,000), and the air temperature drifts along the index. We therefore report it as a further dataset with time structure, not as a negative control, and we do not interpret it further.
+\paragraph{Process monitoring.} The five monitoring baselines had ROC-AUC values between 0.45 and 0.59, and all intervals included 0.5 (Table~\ref{tab:spc}). Hotelling's $T^2$ and the isolation forest had lift intervals just above 1 in the walk-forward evaluation, but not on the last 30\% of runs. None of the methods was clearly better or worse than the supervised models.
 
-\subsection{Hyperparameter tuning does not change the conclusion}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Lift with default and nested-tuned hyperparameters. Random protocol: outer 5-fold with inner 3-fold stratified tuning; chronological protocol: tuning by forward-chaining inside the first 70\% of runs.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.182\textwidth}>{\raggedright\arraybackslash}p{0.394\textwidth}>{\raggedright\arraybackslash}p{0.119\textwidth}>{\raggedright\arraybackslash}p{0.107\textwidth}>{\raggedright\arraybackslash}p{0.124\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Protocol} & \textbf{Lift, default} & \textbf{Lift, tuned} & \textbf{PR-AUC, tuned} \\ \midrule
-Logistic regression & Random stratified 5-fold (nested tuning) & 1.81 & 1.89 & 0.125 \\
-Logistic regression & Chronological 70/30 (forward-chaining tuning) & 1.18 & 0.93 & 0.051 \\
-Random forest & Random stratified 5-fold (nested tuning) & 2.69 & 2.21 & 0.147 \\
-Random forest & Chronological 70/30 (forward-chaining tuning) & 0.95 & 0.95 & 0.053 \\
-XGBoost & Random stratified 5-fold (nested tuning) & 2.09 & 2.29 & 0.152 \\
-XGBoost & Chronological 70/30 (forward-chaining tuning) & 1.05 & 1.12 & 0.062 \\
-\bottomrule
-\end{tabular}
-\end{table}
-Nested tuning (Table 11) left the picture unchanged. With tuning, lift under random cross-validation was between 1.89 and 2.29, and under the chronological split between 0.93 and 1.12. For random forest, tuning inside the random folds reduced the random-cross-validation lift from 2.69 to 2.21, which suggests that part of the default lift was selection-related optimism, but the chronological lift stayed at 0.95.
+\input{tables/spc}
 
-\subsection{Sensor drift and sensor subsets (RQ3)}
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.98\textwidth]{figures/fig7.png}
-\caption{Drift between the first 70\% and last 30\% of runs: (a) the most shifted sensor, (b) distribution of KS distances over all 446 sensors.}
-\end{figure}
-Of the 446 usable sensors, 270 (61\%) differed significantly between the first 70\% and last 30\% of runs (Bonferroni-corrected KS test), and 31 of the 40 sensors selected by mutual information on the first 70\% (78\%) were among them. The largest shifts were found in s116 (KS = 0.61), s542 (0.56), s543 (0.53), s545 (0.50) and s78 (0.47). Drift is common, and the sensors the model relies on are not more stable than the others.
+\subsection{Cost of inspection (RQ4)}
+Table~\ref{tab:cost} compares four ways of estimating the savings. When scores come from random validation and the threshold is optimised on the same runs, random forest appears to save up to 27\% compared with the better trivial strategy. If the threshold is instead chosen on earlier runs but the scores still come from random validation, the apparent savings are less consistent but remain up to 25\%. With forward scores and thresholds chosen by random validation on earlier runs, every one of the twelve combinations of model and cost ratio was more expensive than the trivial strategy. When the threshold was also chosen by walk-forward validation, seven combinations were more expensive than the trivial strategy and four merely matched it. One combination, logistic regression at a ratio of 50, saved 13\%; given twelve comparisons and 26 failures, we do not regard this as reliable.
 
-Labelling sensors from the training period alone predicted later change: the mean KS distance between the training and test periods was 0.213 for the 208 sensors labelled drifting and 0.107 for the 101 sensors labelled stable (H3a supported). The labelling did not help prediction (Table 12).
+\input{tables/cost}
 
-\begin{table}[tbp]
-\centering
-\small
-\caption{Random forest on 101-sensor subsets, tested on the last 30\% of runs (defect rate 0.055; 20 draws; for the stable group the subset is the whole group). PR-AUC and ROC-AUC as mean $\pm$ SD.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.352\textwidth}>{\raggedright\arraybackslash}p{0.234\textwidth}>{\raggedright\arraybackslash}p{0.236\textwidth}>{\raggedright\arraybackslash}p{0.115\textwidth}}
-\toprule
-\textbf{Sensor subset} & \textbf{PR-AUC} & \textbf{ROC-AUC} & \textbf{Lift} \\ \midrule
-Stable sensors & 0.068 $\pm$ 0.015 & 0.484 $\pm$ 0.022 & 1.23 \\
-Drifting sensors & 0.076 $\pm$ 0.015 & 0.553 $\pm$ 0.044 & 1.38 \\
-Random sensors (all 446) & 0.065 $\pm$ 0.017 & 0.499 $\pm$ 0.066 & 1.18 \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.70\textwidth]{figures/fig8.png}
-\caption{PR-AUC of random forests trained on stable, drifting and random sensor subsets (last 30\% of runs).}
-\end{figure}
-Models built only on stable sensors (PR-AUC 0.068) did not outperform models built on drifting sensors (0.076) or on random sensors (0.065), and all were close to the defect rate of 0.055; the spread among draws (SD about 0.015) is as large as the differences. H3b is not supported. The adversarial result in Section 5.3 explains why: the stable sensors still carry the time signature (ROC-AUC 0.915), so removing the sensors that drifted by a single-sensor test does not remove the multivariate time signal. These standard deviations reflect model and sensor-draw variation only and do not include the sampling uncertainty of a test set with 26 failures.
+A related question is whether a recall-oriented rule can prioritise inspection. The preprint by \citet{allahverdi2026pre} chose a threshold on runs 60--70\% of the sequence and caught 23 of 26 later failures by flagging 323 of 471 runs; a random selection of the same size would catch 17.8 on average (hypergeometric $p=0.016$). With the same design, our models flagged between \ScrXGBFlag{} and \ScrRFFlag{} runs and caught no more failures than random selection would (random forest \ScrRFHit{}, expected \ScrRFExp{}). The slice used to select the threshold contains only \ValFail{} failures, so the operating point of any such rule is largely determined by chance.
 
-\subsection{Monitoring baselines (RQ4)}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Monitoring and anomaly-detection baselines learned from good training runs only. Lift and ROC-AUC with 95\% moving-block bootstrap intervals.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.187\textwidth}>{\raggedright\arraybackslash}p{0.314\textwidth}>{\raggedright\arraybackslash}p{0.051\textwidth}>{\raggedright\arraybackslash}p{0.051\textwidth}>{\raggedright\arraybackslash}p{0.108\textwidth}>{\raggedright\arraybackslash}p{0.062\textwidth}>{\raggedright\arraybackslash}p{0.127\textwidth}}
-\toprule
-\textbf{Evaluation} & \textbf{Method} & \textbf{Fail.} & \textbf{Lift} & \textbf{95\% CI of lift} & \textbf{ROC-AUC} & \textbf{95\% CI of ROC-AUC} \\ \midrule
-Chronological 70/30 & Hotelling $T^{2}$ (PCA, 90\% var.) & 26 & 1.19 & 0.88--2.41 & 0.523 & 0.399--0.635 \\
-Chronological 70/30 & SPE / Q statistic (PCA residual) & 26 & 1.05 & 0.90--1.50 & 0.519 & 0.432--0.610 \\
-Chronological 70/30 & Combined index ($T^{2}$/UCL + SPE/UCL) & 26 & 1.11 & 0.93--1.73 & 0.537 & 0.444--0.637 \\
-Chronological 70/30 & k-NN distance in PCA space (k=5; He \& Wang, 2007 style) & 26 & 1.18 & 0.86--2.48 & 0.523 & 0.400--0.644 \\
-Chronological 70/30 & Isolation Forest (good runs only) & 26 & 1.04 & 0.83--1.71 & 0.494 & 0.377--0.607 \\
-Three-window multi-origin & Hotelling $T^{2}$ (PCA, 90\% var.) & 39 & 1.22 & 0.92--1.89 & 0.566 & 0.462--0.660 \\
-Three-window multi-origin & SPE / Q statistic (PCA residual) & 39 & 1.04 & 0.80--1.58 & 0.505 & 0.381--0.628 \\
-Three-window multi-origin & Combined index ($T^{2}$/UCL + SPE/UCL) & 39 & 1.04 & 0.79--1.59 & 0.496 & 0.370--0.625 \\
-Three-window multi-origin & k-NN distance in PCA space (k=5; He \& Wang, 2007 style) & 39 & 1.28 & 0.91--2.07 & 0.563 & 0.447--0.671 \\
-Three-window multi-origin & Isolation Forest (good runs only) & 39 & 1.73 & 0.87--2.87 & 0.532 & 0.438--0.620 \\
-\bottomrule
-\end{tabular}
-\end{table}
-None of the five baselines could be distinguished from random guessing (Table 13): all lift intervals include 1. The Hotelling $T^{2}$ chart of the original design signalled an alarm for about 3\% of the test runs, and none of the alarmed runs was a failure. The machine-learning models were equally indistinguishable from chance on the same runs (Section 5.1), so the models are not significantly better than the classical baselines, and H4 is supported. The result does not show that SPC fails in general, only that no tested monitoring method has detectable skill on later SECOM runs.
-
-\subsection{Cost-based analysis (RQ5)}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Cost analysis with cross-validated random forest scores (optimistic: threshold and evaluation use the same runs). Costs in false-alarm units.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.114\textwidth}>{\raggedright\arraybackslash}p{0.148\textwidth}>{\raggedright\arraybackslash}p{0.114\textwidth}>{\raggedright\arraybackslash}p{0.154\textwidth}>{\raggedright\arraybackslash}p{0.176\textwidth}>{\raggedright\arraybackslash}p{0.207\textwidth}}
-\toprule
-\textbf{$C_{\mathrm{FN}}$ / $C_{\mathrm{FP}}$} & \textbf{Best threshold} & \textbf{Model cost} & \textbf{Inspect nothing} & \textbf{Inspect everything} & \textbf{Saving vs best trivial} \\ \midrule
-5 & 0.25 & 466 & 520 & 1463 & 10.4\% \\
-10 & 0.11 & 672 & 1040 & 1463 & 35.4\% \\
-20 & 0.09 & 852 & 2080 & 1463 & 41.8\% \\
-50 & 0.09 & 1212 & 5200 & 1463 & 17.2\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.76\textwidth]{figures/fig9.png}
-\caption{Total cost as a function of the decision threshold for different cost ratios (cross-validated random forest scores).}
-\end{figure}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Chronological cost check: threshold chosen on out-of-fold predictions in the first 70\% of runs and applied to the last 30\% (471 runs, 26 failures). A positive percentage means the model costs more than the better trivial strategy.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.187\textwidth}>{\raggedright\arraybackslash}p{0.093\textwidth}>{\raggedright\arraybackslash}p{0.093\textwidth}>{\raggedright\arraybackslash}p{0.094\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.141\textwidth}>{\raggedright\arraybackslash}p{0.169\textwidth}}
-\toprule
-\textbf{Model} & \textbf{$C_{\mathrm{FN}}$ / $C_{\mathrm{FP}}$} & \textbf{Threshold} & \textbf{Model cost} & \textbf{Inspect nothing} & \textbf{Inspect everything} & \textbf{Model vs best trivial} \\ \midrule
-Logistic regression & 5 & 0.89 & 130 & 130 & 445 & +0.0\% \\
-Logistic regression & 10 & 0.44 & 288 & 260 & 445 & +10.8\% \\
-Logistic regression & 20 & 0.31 & 448 & 520 & 445 & +0.7\% \\
-Logistic regression & 50 & 0.17 & 599 & 1300 & 445 & +34.6\% \\
-Random forest & 5 & 0.21 & 131 & 130 & 445 & +0.8\% \\
-Random forest & 10 & 0.15 & 273 & 260 & 445 & +5.0\% \\
-Random forest & 20 & 0.09 & 562 & 520 & 445 & +26.3\% \\
-Random forest & 50 & 0.04 & 736 & 1300 & 445 & +65.4\% \\
-XGBoost & 5 & 0.27 & 133 & 130 & 445 & +2.3\% \\
-XGBoost & 10 & 0.10 & 285 & 260 & 445 & +9.6\% \\
-XGBoost & 20 & 0.06 & 548 & 520 & 445 & +23.1\% \\
-XGBoost & 50 & 0.01 & 556 & 1300 & 445 & +24.9\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-With cross-validated scores, the model-based threshold had a lower total cost than both trivial strategies at all four ratios (Table 14), for example 672 against 1040 (inspect nothing) and 1463 (inspect everything) at a ratio of 10, a saving of about 35\%. When the threshold was fixed on earlier runs and applied to later ones, the model cost more than the better trivial strategy in 11 of 12 model--ratio combinations and equalled it in the remaining 1 (Table 15). H5 is supported: the cross-validated saving did not survive. The cost ratios are assumptions, so the contrast between the two analyses, not the absolute numbers, is the finding.
-
-\subsection{Blocked validation with a gap between training and test blocks (RQ2)}
-\begin{table}[tbp]
-\centering
-\footnotesize
-\caption{Blocked five-fold validation on all 1,567 runs (104 failures) with a gap of g runs removed from the training set on each side of the test block. The last model sees only the run index.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.300\textwidth}>{\raggedright\arraybackslash}p{0.155\textwidth}>{\raggedright\arraybackslash}p{0.113\textwidth}>{\raggedright\arraybackslash}p{0.224\textwidth}>{\raggedright\arraybackslash}p{0.132\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Gap g (runs)} & \textbf{Lift} & \textbf{95\% CI of lift} & \textbf{ROC-AUC} \\ \midrule
-Logistic regression & 0 & 1.36 & 1.12--1.88 & 0.575 \\
-Logistic regression & 30 & 1.59 & 1.22--2.29 & 0.607 \\
-Logistic regression & 100 & 1.13 & 0.95--1.69 & 0.526 \\
-Random forest & 0 & 1.60 & 1.16--2.11 & 0.607 \\
-Random forest & 30 & 1.71 & 1.26--2.54 & 0.604 \\
-Random forest & 100 & 0.93 & 0.83--1.16 & 0.473 \\
-XGBoost & 0 & 1.53 & 1.19--2.00 & 0.622 \\
-XGBoost & 30 & 1.55 & 1.11--2.26 & 0.598 \\
-XGBoost & 100 & 0.95 & 0.83--1.16 & 0.494 \\
-Run index only (kNN) & 0 & 1.55 & 1.19--1.97 & 0.617 \\
-Run index only (kNN) & 30 & 1.54 & 1.23--1.87 & 0.638 \\
-Run index only (kNN) & 100 & 0.94 & 0.87--1.05 & 0.421 \\
-\bottomrule
-\end{tabular}
-\end{table}
-If random and blocked validation are optimistic because neighbouring runs share a local defect rate and a local sensor profile, removing the neighbours of the test block from the training set should remove the apparent skill, for the sensor-based models and for the run-order predictor alike (Table 16). A gap of 30 runs did not change the picture: random forest had a lift of 1.71 (gap 0: 1.60) and the run-order predictor 1.54. With a gap of 100 runs the lifts fell to 1.13 for logistic regression, 0.93 for random forest, 0.95 for XGBoost and 0.94 for the run-order predictor, and the intervals of random forest, XGBoost and the run-order predictor all included 1. The dependence that random folds exploit therefore reaches over more than 30 but not much more than 100 runs, about one to two weeks of production at the observed rate, and once it is removed neither the sensors nor the run index carries skill. A gap also reduces the training set, so this result alone cannot exclude an effect of training size; the shuffled-order control in Section 5.4 addresses that point, because shrinking the training set there did not reduce lift. The analysis is exploratory and was added after the grey-literature search.
-
-\subsection{A recall-oriented screening rule compared with random flagging (RQ5)}
-\begin{table}[tbp]
-\centering
-\scriptsize
-\caption{Screening rule: threshold maximising F2 on runs 60--70\%, applied to the last 30\% of runs (471 runs, 26 failures). Enrichment is precision divided by the defect rate; the last two columns give the number of failures expected in a random flagged set of the same size and the hypergeometric probability of catching at least as many. The last row restates the values reported by Allahverdi and Akbarzadeh (2026) with enrichment and probability computed from them by us.}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.210\textwidth}>{\raggedright\arraybackslash}p{0.072\textwidth}>{\raggedright\arraybackslash}p{0.101\textwidth}>{\raggedright\arraybackslash}p{0.115\textwidth}>{\raggedright\arraybackslash}p{0.056\textwidth}>{\raggedright\arraybackslash}p{0.076\textwidth}>{\raggedright\arraybackslash}p{0.078\textwidth}>{\raggedright\arraybackslash}p{0.116\textwidth}>{\raggedright\arraybackslash}p{0.054\textwidth}}
-\toprule
-\textbf{Model} & \textbf{Threshold} & \textbf{Flagged} & \textbf{Failures caught} & \textbf{Recall} & \textbf{Precision} & \textbf{Enrichment} & \textbf{Expected if random} & \textbf{p} \\ \midrule
-Logistic regression & 0.534 & 28 (5.9\%) & 0 of 26 & 0.00 & 0.000 & 0.00 & 1.5 & 1.000 \\
-Random forest & 0.059 & 317 (67.3\%) & 19 of 26 & 0.73 & 0.060 & 1.09 & 17.5 & 0.341 \\
-XGBoost & 0.031 & 64 (13.6\%) & 2 of 26 & 0.08 & 0.031 & 0.57 & 3.5 & 0.893 \\
-Preprint, XGBoost (reported values) & -- & 323 (68.6\%) & 23 of 26 & 0.88 & 0.071 & 1.29 & 17.8 & 0.016 \\
-\bottomrule
-\end{tabular}
-\end{table}
-A recall-oriented rule can look attractive because recall is high even when ranking skill is weak. With our random forest the rule flagged 67\% of the last 30\% of runs and caught 19 of 26 failures (recall 0.73), but a random flagged set of that size would be expected to catch 17.5, and the enrichment was only 1.09 (p = 0.34; Table 17). Logistic regression and XGBoost chose thresholds that flagged few runs and caught almost none of the failures. Recall obtained by flagging most of the production is not evidence of prediction. The preprint reports an XGBoost rule that caught 23 of 26 failures while flagging 323 of 471 runs; from these reported values we compute a precision of 0.071, an enrichment of 1.29 and a hypergeometric probability of 0.016 for catching at least 23 of 26 in a random set of 323 runs. That is a small but non-zero enrichment, and our models did not reproduce it with our pipeline. Differences in preprocessing, tuning and thresholds prevent a direct comparison, and the result for any single threshold on 26 failures is unstable; the lesson is that screening claims should be reported with the enrichment over random flagging and its uncertainty. The cost analysis in Section 5.8 reached the same conclusion from the economic side. This analysis is exploratory.
-
+\FloatBarrier
 \section{Discussion}
-The paired comparison shows that random cross-validation overstates the skill of defect-prediction models on SECOM, by an amount that matters. For random forest, the best model under random validation, the lift on the same runs was 3.44 under random cross-validation and 0.95 under chronological validation. The effect appeared for all three models, in three consecutive windows, and with tuned hyperparameters. The reported moving-block intervals are wide because the test periods contain few failures, and they probably understate long-range dependence. The direction of the effect, however, is consistent across every analysis we ran.
+\subsection{Interpretation}
+Random cross-validation on SECOM overstates the forward performance of flexible models by roughly 0.15 in ROC-AUC, which corresponds to most of their apparent skill. The direction agrees with the preprint of \citet{allahverdi2026pre}, obtained with a different pipeline. The paired design adds that the gap is not caused by easier test runs, and the shuffled-order control adds that it is not caused by smaller training sets.
 
-The mechanism is, to a large extent, temporal confounding. Failures are not spread evenly over the three months (11.8\% in the first 500 runs, 4.2\% afterwards), the sensors identify the period almost perfectly (adversarial ROC-AUC 0.99), and a predictor that sees only the run order already reaches the lift of sensor-based logistic regression under random cross-validation. A model evaluated on random folds can therefore be rewarded for recognising the period of a run and returning the local defect rate, which is not defect prediction. Blocked cross-validation with five blocks removed most of the paired gap, but the time-only predictor still showed a lift of 1.55 under it, so five-block designs are not a guarantee against this effect. Removing a gap of 100 runs around each test block (Section 5.9) eliminated the apparent skill of every model and of the run-order predictor, which fits the proximity explanation and shows how wide the zone of temporal dependence is. This is consistent with the general guidance that dependent data call for blocked or forward-looking evaluation (Bergmeir \& Benítez, 2012; Roberts et al., 2017; Cerqueira et al., 2020), and it adds a concrete, testable diagnostic: if a feature-free predictor based on the run order beats chance under the validation scheme in use, the scheme is rewarding time.
+The decomposition refines the common explanation that random folds leak neighbouring units. Between a third and a half of the excess ROC-AUC can be produced without any relation between sensors and failures inside a block. This part is an evaluation artefact, since it rewards a model for recognising when a unit was made. The remainder appears to be a relation that holds within a short period. For a plant the distinction matters. The first part cannot be improved by better models, whereas the second could be useful if labels arrived quickly enough and models were updated accordingly. Our retraining experiment suggests that the attainable gain on SECOM is small, but the data are too few to settle the question. We cannot say what the local relation represents physically. Lot effects, tool states or maintenance would be plausible candidates, but the sensors are anonymous and no lot identifiers are available.
 
-The control experiments support this reading. In the gas-sensor dataset with documented drift, the gap between random and chronological evaluation was very large, as expected. The shuffled-order control (Section 5.4) tests whether the SECOM gap could be an artefact of the pipeline, for example of smaller training sets under chronological validation.
+The results also show that drift detected sensor by sensor is a poor guide to remedies. Half of the sensors shifted, but avoiding those that had shifted before did not help. The better question for practice is whether the relation between sensors and failures persists, and this can only be judged with labelled data from later periods.
 
-Sensor drift in the sense of single-sensor distribution shift is real here (61\% of usable sensors), and it is predictable from the training period, but it does not explain the loss in the simple way. Training on sensors that looked stable within the training period did not help, because those sensors still reveal the period when taken together. The relevant change is therefore multivariate and systematic, closer to a batch or regime effect than to a handful of drifting sensors. We did not identify its physical cause, and the anonymity of the sensors prevents it. The drift literature (Gama et al., 2014; Hinder et al., 2024) would call for locating and explaining the change, which requires domain knowledge that SECOM does not provide.
+\subsection{Recommendations}
+For predictive-quality studies on time-ordered data we recommend the following.
+\begin{enumerate}[itemsep=1pt,topsep=3pt]
+\item State the intended use. Random validation is appropriate for filling in missing labels within a sampled period, not for predicting future production.
+\item Report at least one forward protocol and compare it with random validation on the same units, averaged over repeated partitions.
+\item Report a time-only predictor. If it has skill under the chosen protocol, the protocol rewards temporal proximity.
+\item Permute labels within short blocks and repeat the evaluation to quantify how much skill the local failure rate can produce.
+\item Choose thresholds on earlier data, compare costs with trivial strategies and compare screening rules with random selection of the same size.
+\item State the positive class and the chance level of every precision--recall result.
+\end{enumerate}
 
-The classical and anomaly-based baselines did not do better than the supervised models on later runs, so the difficulty is not simply a matter of preferring SPC to machine learning. None of the five baselines had detectable skill, and neither did the models. We did not tune the baselines, and the finding applies only to the configurations tested.
+\subsection{Limitations}
+The study has several limitations. First, it covers one production dataset from a single period of three months. The gas-sensor control supports the method, not the generality of the finding for manufacturing, and the size of the optimism elsewhere may differ. Second, the forward test sets contain 26 to 45 failures. We can show that random validation is optimistic, but we cannot rank the forward models or exclude a ROC-AUC of about 0.6. Third, the bootstrap intervals capture dependence only up to the block length and condition on the fitted models, and many comparisons were made without a formal correction. Fourth, the share attributed to the local failure rate depends on the chosen block of 50 runs and is a lower bound, because failures also cluster between adjacent runs. Part of the `remaining' association may therefore reflect small groups of similar neighbouring units. Fifth, we tested three model families with a modest tuning budget. Methods designed for drift, such as online or adaptive learning, were not examined. Sixth, the literature search was targeted, and two relevant papers \citep{nuhu2023,allahverdi2026} could not be read in full. Finally, an attempt to use the synthetic AI4I data \citep{matzka2020} as a stationary control failed, because its failures are clustered in index order; we report the result in the Appendix.
 
-From an Industrial Engineering point of view, the cost analysis is the most practical result. A model that appears to cut inspection-related cost by about a third in cross-validation did not beat the better trivial strategy once the threshold was fixed on earlier runs. The same optimistic validation that inflates a statistical score therefore also inflates an economic conclusion. A plant relying on random cross-validation could adopt a model that has no value on future production.
-
-Relation to previous studies. A preprint by Allahverdi and Akbarzadeh (2026) reached the same direction independently: a random-forest ROC-AUC of 0.768 under random cross-validation and rolling-origin values between 0.514 and 0.599. Our paired chronological ROC-AUC values are of the same order, so the two studies support each other, and neither can claim the basic observation as new in isolation. Our added value lies in the paired same-runs design with dependence-aware intervals, in the tests of the explanation (run-order predictor, adversarial validation, purged blocks, controls with known answers), in the negative result on sensor drift, and in the decision-level checks. Our PR-AUC and lift values cannot be compared directly with the high accuracy and AUROC values reported in other SECOM studies (Nuhu et al., 2023; Zheng et al., 2025; Farrag et al., 2024), because metrics, positive class and validation designs differ and could not be checked in full text. Our results suggest what to check in such studies: whether resampling and feature selection were applied inside the training folds, whether any time-ordered evaluation was performed, and whether a time-only baseline would already reach the reported performance. Our findings agree in direction with reports of strong degradation of models over time on gas-sensor data (Jourdan et al., 2021) and with the warnings on leakage in machine-learning-based science (Kaufman et al., 2012; Kapoor \& Narayanan, 2023).
-
-\subsection{Recommendations for evaluating predictive-quality models}
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item Report at least one forward-in-time evaluation (chronological split or walk-forward) next to any random cross-validation.
-\item Compare protocols on the same test runs with a paired design and report intervals that respect temporal dependence, such as a moving-block bootstrap.
-\item Include a feature-free baseline that uses only time or run order; if it beats chance, the validation scheme rewards temporal proximity.
-\item Report an adversarial-validation score between early and late data as a measure of how much time is encoded in the features.
-\item Fit every data-dependent step inside the training folds, tune hyperparameters with nested or forward-chaining validation, and fix decision thresholds on training data only.
-\item Evaluate decisions with a cost view and show the benchmark strategies of inspecting nothing and inspecting everything.
-\end{itemize}
 \section{Conclusion}
-On the SECOM benchmark, random cross-validation overstated the skill of defect-prediction models: on identical runs, random forest's PR-AUC was 0.190 under random cross-validation and 0.053 under chronological validation, which was not distinguishable from chance. A predictor that sees only the run order matches logistic regression under random cross-validation, and the sensors encode the period of a run almost perfectly, so random folds reward temporal recognition. Tuning, five monitoring baselines and removal of drifting sensors did not restore out-of-time skill, and a cost saving of about a third in cross-validation did not survive a threshold fixed on earlier runs; a recall-oriented screening rule did not catch significantly more failures than random flagging in our models. Control experiments and a purged blocked validation support a temporal explanation. A recent preprint reached the same direction on the same data, so the contribution of this study is the paired design, the tests of the explanation and the decision-level checks, not the observation itself. Studies of predictive quality on time-ordered production data should report forward-in-time, paired and cost-based evaluations, and negative out-of-time results should be reported as findings.
-
-\section{Limitations and Future Research}
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
-\item The main results rest on one real manufacturing dataset from one process and period. The control datasets support the evaluation approach but are not defect-prediction studies on real production data, and a second real manufacturing dataset with timestamps is needed to test generality.
-\item Few failures: 104 in total and 26 in the last 30\%. Intervals are wide, and the moving-block bootstrap does not capture long-range dependence. The differences among the time-aware protocols cannot be ranked.
-\item Purged blocked validation used two gap sizes (30 and 100 runs) and cannot separate the effect of removing neighbours from that of a smaller training set; the shuffled-order control argues against the latter but is not a complete answer.
-\item Sensors are anonymous, so domain-based feature engineering and a physical explanation of the multivariate time signal were not possible.
-\item Only three standard models and five baselines were tested, with limited tuning budgets (ten random configurations); other methods, such as adaptive or online learning, might behave differently.
-\item Cost ratios are assumed because no plant cost data are available.
-\item The hypotheses were formulated after a pilot run, and several analyses (adversarial validation, time-only baseline, controls, tuning and baselines) were added afterwards; the study is partly exploratory.
-\item The literature review relies on abstracts and publisher or index pages, not on full texts, and the grey-literature search was limited. A preprint on the same question appeared during the work and could be compared only on its reported numbers; statements on what other SECOM studies did or did not do should be confirmed from full texts.
-\end{itemize}
-Future work should repeat the protocol comparison and the diagnostics on further real manufacturing datasets with timestamps, test blocked schemes with more gap sizes and drift-adaptive approaches such as sliding-window retraining, locate the sensors or process steps that carry the time signature with domain experts, and use real cost data.
+On the SECOM benchmark, most of the skill that random cross-validation attributes to defect-prediction models does not survive forward validation on the same runs. Part of it reflects temporal clustering of failures that the models exploit by recognising the production period. The rest reflects relations between sensors and failures that hold locally but transfer poorly to later production. Selecting stable sensors, using classical monitoring methods or tuning thresholds did not change this conclusion, and frequent retraining helped at most slightly. The estimated cost savings largely disappeared as well. The diagnostics used here require no additional data and can be added to any study with time-stamped units. Their application to production datasets with more failures, known lot structure and real cost figures is the most useful next step.
 
 \section*{Declarations}
-\noindent\textbf{Data availability.} SECOM, Gas Sensor Array Drift and AI4I 2020 are public UCI datasets (\url{https://archive.ics.uci.edu/dataset/179/secom}, /224, /601). Code, figures and result tables are available at \url{https://github.com/Atytmr07/secom-predictive-quality}.
+\noindent\textbf{Data and code availability.} The SECOM, Gas Sensor Array Drift and AI4I 2020 datasets are available from the UCI Machine Learning Repository. Code, saved model scores and result files are available at \url{https://github.com/Atytmr07/secom-predictive-quality}.
 
-\noindent\textbf{Ethics.} The study uses public, anonymised or synthetic industrial datasets and involves no human participants.
+\smallskip\noindent\textbf{Competing interests.} The authors declare no competing interests.
 
-\noindent\textbf{Author contributions (CRediT).} [To be completed by the authors before submission, with one line per author using the CRediT roles, for example conceptualisation, methodology, software, formal analysis, visualisation, writing -- original draft, writing -- review and editing.]
+\smallskip\noindent\textbf{Funding.} This research received no external funding.
 
-\noindent\textbf{Conflict of interest.} The authors declare no competing interests.
+\smallskip\noindent\textbf{Use of generative AI.} An AI assistant (Claude, Anthropic) was used to write and debug analysis code, to search the literature, and to draft and edit the text. The authors take full responsibility for the content.
 
-\noindent\textbf{Funding.} This research received no external funding.
+\bibliographystyle{plainnat}
+\bibliography{references}
 
-\noindent\textbf{Use of AI tools.} An AI assistant (Claude, Anthropic) was used to help write and debug the analysis code, to search for and summarise literature and to draft and edit text. The authors take responsibility for the accuracy of the analysis, the reported results and the references; all reported numbers were produced by running the code on the data, and literature statements are limited to what could be read in abstracts, publisher pages and the preprints cited.
+\clearpage
+\appendix
+\section*{Appendix: Additional results}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
 
-\section*{References}
-\begingroup\small\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
-\hangindent=1.5em\hangafter=1\noindent Allahverdi, A., \& Akbarzadeh, S. (2026). Application of machine learning in optimizing industrial assembly lines: A chronologically validated study of predictive quality control. Research Square [Preprint, not peer reviewed], posted 26 October 2026. \url{https://doi.org/10.21203/rs.3.rs-11317815/v1}\par
-\hangindent=1.5em\hangafter=1\noindent Bergmeir, C., \& Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. Information Sciences, 191, 192--213. \url{https://doi.org/10.1016/j.ins.2011.12.028}\par
-\hangindent=1.5em\hangafter=1\noindent Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5--32. \url{https://doi.org/10.1023/A:1010933404324}\par
-\hangindent=1.5em\hangafter=1\noindent Cerqueira, V., Torgo, L., \& Mozetič, I. (2020). Evaluating time series forecasting models: An empirical study on performance estimation methods. Machine Learning, 109, 1997--2028. \url{https://doi.org/10.1007/s10994-020-05910-7}\par
-\hangindent=1.5em\hangafter=1\noindent Chawla, N. V., Bowyer, K. W., Hall, L. O., \& Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. Journal of Artificial Intelligence Research, 16, 321--357. \url{https://doi.org/10.1613/jair.953}\par
-\hangindent=1.5em\hangafter=1\noindent Chen, T., \& Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (pp. 785--794). \url{https://doi.org/10.1145/2939672.2939785}\par
-\hangindent=1.5em\hangafter=1\noindent Davis, J., \& Goadrich, M. (2006). The relationship between precision-recall and ROC curves. In Proceedings of the 23rd International Conference on Machine Learning (pp. 233--240).\par
-\hangindent=1.5em\hangafter=1\noindent Farrag, A., Ghali, M.-K., \& Jin, Y. (2024). Rare class prediction model for smart industry in semiconductor manufacturing. arXiv:2406.04533 [Preprint].\par
-\hangindent=1.5em\hangafter=1\noindent Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M., \& Bouchachia, A. (2014). A survey on concept drift adaptation. ACM Computing Surveys, 46(4), Article 44. \url{https://doi.org/10.1145/2523813}\par
-\hangindent=1.5em\hangafter=1\noindent He, Q. P., \& Wang, J. (2007). Fault detection using the k-nearest neighbor rule for semiconductor manufacturing processes. IEEE Transactions on Semiconductor Manufacturing, 20(4), 345--354.\par
-\hangindent=1.5em\hangafter=1\noindent Hinder, F., Vaquet, V., \& Hammer, B. (2024). One or two things we know about concept drift -- a survey on monitoring in evolving environments. Part B: Locating and explaining concept drift. Frontiers in Artificial Intelligence. \url{https://doi.org/10.3389/frai.2024.1330258}\par
-\hangindent=1.5em\hangafter=1\noindent Jourdan, N., Sen, S., Husom, E. J., Garcia-Ceja, E., Biegel, T., \& Metternich, J. (2021). On the reliability of machine learning applications in manufacturing environments. arXiv:2112.06986 [Preprint].\par
-\hangindent=1.5em\hangafter=1\noindent Kang, Z., Catal, C., \& Tekinerdogan, B. (2020). Machine learning applications in production lines: A systematic literature review. Computers \& Industrial Engineering, 149, Article 106773. \url{https://doi.org/10.1016/j.cie.2020.106773}\par
-\hangindent=1.5em\hangafter=1\noindent Kapoor, S., \& Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. Patterns, 4(9), Article 100804. \url{https://doi.org/10.1016/j.patter.2023.100804}\par
-\hangindent=1.5em\hangafter=1\noindent Kaufman, S., Rosset, S., Perlich, C., \& Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. ACM Transactions on Knowledge Discovery from Data, 6(4), Article 15. \url{https://doi.org/10.1145/2382577.2382579}\par
-\hangindent=1.5em\hangafter=1\noindent Kerdprasop, K., \& Kerdprasop, N. (2011). Feature selection and boosting techniques to improve fault detection accuracy in the semiconductor manufacturing process. Proceedings of the International MultiConference of Engineers and Computer Scientists (IMECS 2011), 398--403.\par
-\hangindent=1.5em\hangafter=1\noindent Kourti, T., \& MacGregor, J. F. (1995). Process analysis, monitoring and diagnosis, using multivariate projection methods. Chemometrics and Intelligent Laboratory Systems, 28, 3--21. \url{https://doi.org/10.1016/0169-7439(95})80036-9\par
-\hangindent=1.5em\hangafter=1\noindent Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. The Annals of Statistics, 17(3), 1217--1241. \url{https://doi.org/10.1214/aos/1176347265}\par
-\hangindent=1.5em\hangafter=1\noindent Matzka, S. (2020). Explainable artificial intelligence for predictive maintenance applications. In 2020 Third International Conference on Artificial Intelligence for Industries (AI4I) (pp. 69--74). IEEE. Dataset: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5HS5C}\par
-\hangindent=1.5em\hangafter=1\noindent McCann, M., \& Johnston, A. (2008). SECOM [Data set]. UCI Machine Learning Repository. \url{https://archive.ics.uci.edu/dataset/179/secom}\par
-\hangindent=1.5em\hangafter=1\noindent Nguyen Duy, D., Gabauer, D., \& Nikzad-Langerodi, R. (2022). Towards federated multivariate statistical process control (FedMSPC). arXiv:2211.01645 [Preprint].\par
-\hangindent=1.5em\hangafter=1\noindent Nuhu, A. A., Zeeshan, Q., Safaei, B., \& Shahzad, M. A. (2023). Machine learning-based techniques for fault diagnosis in the semiconductor manufacturing process: A comparative study. The Journal of Supercomputing.\par
-\hangindent=1.5em\hangafter=1\noindent Park, H.-J., Koo, Y.-S., Yang, H.-Y., Han, Y.-S., \& Nam, C.-S. (2024). Study on data preprocessing for machine learning based on semiconductor manufacturing processes. Sensors, 24(17), 5461. \url{https://doi.org/10.3390/s24175461}\par
-\hangindent=1.5em\hangafter=1\noindent Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., Hauenstein, S., Lahoz-Monfort, J. J., Schröder, B., Thuiller, W., Warton, D. I., Wintle, B. A., Hartig, F., \& Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography, 40(8), 913--929. \url{https://doi.org/10.1111/ecog.02881}\par
-\hangindent=1.5em\hangafter=1\noindent Saito, T., \& Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. PLoS ONE, 10(3), Article e0118432. \url{https://doi.org/10.1371/journal.pone.0118432}\par
-\hangindent=1.5em\hangafter=1\noindent Salem, M., Taheri, S., \& Yuan, J. S. (2018). An experimental evaluation of fault diagnosis from imbalanced and incomplete data for smart semiconductor manufacturing. Big Data and Cognitive Computing, 2(4), 30. \url{https://doi.org/10.3390/bdcc2040030}\par
-\hangindent=1.5em\hangafter=1\noindent Tercan, H., \& Meisen, T. (2022). Machine learning and deep learning based predictive quality in manufacturing: A systematic review. Journal of Intelligent Manufacturing, 33(7), 1879--1905.\par
-\hangindent=1.5em\hangafter=1\noindent Varma, S., \& Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. BMC Bioinformatics, 7, Article 91. \url{https://doi.org/10.1186/1471-2105-7-91}\par
-\hangindent=1.5em\hangafter=1\noindent Vergara, A., Vembu, S., Ayhan, T., Ryan, M. A., Homer, M. L., \& Huerta, R. (2012). Chemical gas sensor drift compensation using classifier ensembles. Sensors and Actuators B: Chemical, 166--167, 320--329. \url{https://doi.org/10.1016/j.snb.2012.01.074}\par
-\hangindent=1.5em\hangafter=1\noindent Zheng, H., Gao, X., Yang, X., Jing, G., Yang, M., \& Liu, Y. (2025). A multi-objective feature selection and self-paced ensemble framework for semiconductor defect detection. Advances in Production Engineering \& Management, 20(4), 458--474. \url{https://doi.org/10.14743/apem2025.4.552}\par
-\endgroup
+\noindent\textbf{AI4I 2020.} We had intended to use this synthetic dataset (10,000 records, 339 failures) as a second negative control. In index order, 134 of its failures fall into one block of 1,000 records, so the order is not exchangeable. The PR-AUC of random forest was \AifRFRand{} under random validation and \AifRFWf{} under walk-forward validation (XGBoost \AifXGBRand{} and \AifXGBWf{}, logistic regression \AifLRRand{} and \AifLRWf{}). We do not use these values as evidence for or against the main result.
+
+\input{tables/protocols_lift}
+\input{tables/tuned}
+\input{tables/shuffle}
+\input{tables/subsets}
 \end{document}

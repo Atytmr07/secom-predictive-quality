@@ -1,0 +1,24 @@
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Inspection cost relative to the better trivial strategy (inspect nothing or inspect everything). Negative values are savings. Columns 4--6 refer to the same last 471 runs and use a threshold chosen on the first 70\% of runs.}\label{tab:cost}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & $C_{FN}/C_{FP}$ & Random, all runs, & Random scores, & Forward scores, & Forward scores, \\ & & same-data threshold & earlier threshold & random threshold & forward threshold \\
+\midrule
+Logistic regression & 5 & $-$2\% & +1\% & +4\% & +2\% \\
+ & 10 & $-$12\% & $-$5\% & +10\% & +1\% \\
+ & 20 & $-$13\% & $-$18\% & +6\% & +19\% \\
+ & 50 & $-$3\% & $-$4\% & +13\% & $-$13\% \\
+Random forest & 5 & $-$6\% & $-$2\% & +5\% & 0\% \\
+ & 10 & $-$24\% & $-$10\% & +13\% & 0\% \\
+ & 20 & $-$27\% & $-$22\% & +4\% & +21\% \\
+ & 50 & $-$7\% & +12\% & +44\% & +26\% \\
+XGBoost & 5 & $-$4\% & 0\% & +4\% & 0\% \\
+ & 10 & $-$20\% & $-$8\% & +16\% & +3\% \\
+ & 20 & $-$23\% & $-$25\% & +10\% & +19\% \\
+ & 50 & $-$6\% & 0\% & +34\% & 0\% \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize `Random threshold': chosen on random 5-fold scores of the first 70\% of runs (mean over 5 partitions). `Forward threshold': chosen on walk-forward scores inside the first 70\%.\end{minipage}
+\end{table}

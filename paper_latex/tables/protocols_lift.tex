@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Lift (PR-AUC divided by the failure rate of the evaluated runs) under random and forward validation, with 95\% moving-block bootstrap intervals. Groups separated by a rule contain the same evaluated runs.}\label{tab:protocols_lift}
+\begin{tabular}{@{}lrrllll@{}}
+\toprule
+Protocol and evaluated runs & Runs & Fail. & Logistic regression & Random forest & XGBoost & Time only \\
+\midrule
+Random 5-fold, all runs & 1,567 & 104 & 1.70 [1.40, 2.23] & 2.46 [1.89, 3.27] & 2.15 [1.74, 2.78] & 1.81 [1.32, 2.42] \\
+Blocked 5-fold, all runs & 1,567 & 104 & 1.28 [1.04, 1.70] & 1.64 [1.29, 2.21] & 1.64 [1.27, 2.15] & -- \\
+\midrule
+Random 5-fold, last 30\% & 471 & 26 & 2.08 [1.54, 3.54] & 2.50 [1.68, 4.37] & 2.48 [1.71, 4.17] & 1.49 [0.96, 2.16] \\
+Chronological, last 30\% & 471 & 26 & 1.19 [0.97, 1.70] & 1.01 [0.84, 1.39] & 1.02 [0.89, 1.34] & -- \\
+\midrule
+Random 5-fold, last 60\% & 941 & 39 & 2.44 [1.55, 3.81] & 3.31 [2.16, 5.83] & 2.97 [1.97, 5.13] & 1.61 [1.08, 2.48] \\
+Three windows, last 60\% & 941 & 39 & 1.19 [0.89, 1.90] & 1.29 [0.87, 2.70] & 1.22 [0.93, 2.03] & -- \\
+\midrule
+Random 5-fold, runs 501--1,567 & 1,067 & 45 & 2.15 [1.57, 4.10] & 3.05 [2.13, 5.41] & 2.67 [1.94, 4.55] & 1.48 [1.03, 2.15] \\
+Walk-forward, every 150 runs & 1,067 & 45 & 1.42 [0.95, 3.27] & 1.29 [0.91, 3.08] & 1.22 [0.95, 2.24] & -- \\
+Walk-forward, every 50 runs & 1,067 & 45 & 1.50 [1.01, 2.92] & 1.06 [0.86, 1.64] & 1.50 [1.13, 2.37] & -- \\
+Walk-forward, every 25 runs & 1,067 & 45 & 1.61 [1.08, 3.17] & 1.36 [0.97, 2.77] & 1.85 [1.15, 4.19] & -- \\
+Walk-forward, every 10 runs & 1,067 & 45 & 1.41 [0.99, 2.68] & 1.44 [0.98, 2.88] & 1.79 [1.16, 3.79] & 1.35 [0.96, 1.91] \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize Random 5-fold: mean over 20 random partitions. Time only: $k$-nearest neighbours on the run index under random validation; for the last row, the failure rate of the preceding 50 runs, which assumes that labels are available immediately.\end{minipage}
+\end{table}

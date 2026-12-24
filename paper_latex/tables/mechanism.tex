@@ -1,0 +1,22 @@
+\begin{table}[tbp]
+\centering
+\small
+\caption{Decomposition of apparent skill under random validation. Permuting labels within blocks of 50 consecutive runs keeps the local failure rate and removes every other link between sensors and failures (mean and 2.5--97.5\% range of 50 permutations). Within-block ROC-AUC compares only failed and passed runs of the same block.}\label{tab:mechanism}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Logistic regression & Random forest & XGBoost \\
+\midrule
+ROC-AUC, random 5-fold & 0.64 & 0.72 & 0.70 \\
+ROC-AUC, labels permuted within blocks & 0.57 [0.52, 0.64] & 0.60 [0.55, 0.65] & 0.57 [0.51, 0.63] \\
+\quad share of excess ROC-AUC reproduced & 52\% & 43\% & 36\% \\
+\addlinespace
+Lift, random 5-fold & 1.70 & 2.46 & 2.15 \\
+Lift, labels permuted within blocks & 1.37 [1.12, 1.70] & 1.52 [1.26, 2.09] & 1.37 [1.11, 1.88] \\
+\quad share of excess lift reproduced & 53\% & 36\% & 32\% \\
+\addlinespace
+Within-block ROC-AUC, blocks of 25 runs & 0.56 [0.50, 0.61] & 0.62 [0.56, 0.67] & 0.61 [0.56, 0.65] \\
+Within-block ROC-AUC, blocks of 50 runs & 0.56 [0.51, 0.61] & 0.62 [0.57, 0.67] & 0.61 [0.57, 0.66] \\
+Within-block ROC-AUC, blocks of 100 runs & 0.57 [0.52, 0.63] & 0.63 [0.58, 0.69] & 0.62 [0.58, 0.67] \\
+\bottomrule
+\end{tabular}
+\end{table}
